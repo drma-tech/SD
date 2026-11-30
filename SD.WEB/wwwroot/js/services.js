@@ -126,7 +126,7 @@ export const services = {
                     loadAd();
                 }
             }, {
-                rootMargin: "700px 0px"
+                rootMargin: "300px 0px"
             });
 
             observer.observe(container);

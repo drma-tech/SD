@@ -841,4 +841,14 @@
 
 @code {
     public AppLanguage Language => AppStateStatic.ConvertAppLanguage(Culture, AppLanguage.en);
+
+    //GDPR/LGPD compliance notes:
+
+    //todo: implement data collection policies
+    //todo: implement data retention policies
+    //todo: implement data deletion policies
+    //todo: Overview of data collection, retention, and deletion policies by third parties (data processors)
+    //todo: All breaches must be reported to the DPC, typically within 72 hours, unless the data was anonymised or encrypted
+    //todo: find a way to anonymize the data stored in the database (e.g., by excluding email addresses, IP addresses, etc.).
+    //todo: list all data processors, like this (https://trust.clerk.com/)
 }

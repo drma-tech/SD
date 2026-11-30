@@ -8,11 +8,6 @@
                 @ExternalUrl
             </div>
         </div>
-
-        @if (!AppStateStatic.IsPremiumUser)
-        {
-            <Advertising Slot="@AdSlot.Middle" DivClass="@CssHelper.Build().Raw("adsbygoogle custom-ad")" />
-        }
     </DialogContent>
     <DialogActions>
         <MudButton OnClick="Cancel">
