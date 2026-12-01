@@ -26,6 +26,15 @@ public static class AuthUsersHelper
         return email ?? throw new UnauthorizedAccessException("unauthenticated user");
     }
 
+    public static async Task<string> GetDisplayNameAsync(this HttpRequestData req)
+    {
+        var principal = await req.ParseAndValidateJwtAsync();
+
+        var displayName = principal?.Claims.FirstOrDefault(w => string.Equals(w.Type, "name", StringComparison.OrdinalIgnoreCase))?.Value;
+
+        return displayName ?? throw new UnauthorizedAccessException("unauthenticated user");
+    }
+
     public static string? GetUserIP(this HttpRequestData req, bool includePort)
     {
         if (req.Headers.TryGetValues("X-Forwarded-For", out var values))
@@ -102,6 +111,7 @@ public static class AuthUsersHelper
                 {
                     new("user_id", result.Claims.FirstOrDefault(c => string.Equals(c.Type, ClaimTypes.NameIdentifier, StringComparison.OrdinalIgnoreCase))?.Value ?? ""),
                     new("email", result.Claims.FirstOrDefault(c => string.Equals(c.Type, ClaimTypes.Email, StringComparison.OrdinalIgnoreCase))?.Value ?? ""),
+                    new("name", result.Claims.FirstOrDefault(c => string.Equals(c.Type, "name", StringComparison.OrdinalIgnoreCase))?.Value ?? ""),
                 };
 
                 var metadata = result.Claims.FirstOrDefault(c => string.Equals(c.Type, "metadata", StringComparison.OrdinalIgnoreCase))?.Value;

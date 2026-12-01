@@ -1,7 +1,7 @@
 using Clerk.BackendAPI;
+using Clerk.BackendAPI.Models.Operations;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using SD.API.Core.Auth;
 using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 
@@ -28,6 +28,7 @@ public class PrincipalFunction(CosmosMainRepository repo, IHttpClientFactory fac
 
         var userId = await req.GetUserIdAsync();
         var email = await req.GetUserEmailAsync();
+        var displayName = await req.GetDisplayNameAsync();
         var body = await req.GetBody<AuthPrincipal>(cancellationToken);
         var platform = req.GetQueryParameter("platform", required: false);
         var country = req.GetQueryParameter("country", required: false);
@@ -42,12 +43,10 @@ public class PrincipalFunction(CosmosMainRepository repo, IHttpClientFactory fac
         }
 
         var zepto = new ZeptoMailClient(factory, ApiStartup.Configurations.ZeptoMail!.ApiKey!);
-        if (email.NotEmpty()) _ = zepto.SendWelcomeTemplate(userId, email, body.DisplayName, cancellationToken);
+        if (email.NotEmpty()) _ = zepto.SendWelcomeTemplate(userId, email, displayName, cancellationToken);
 
         var principal = new AuthPrincipal(userId)
         {
-            DisplayName = body.DisplayName,
-            Email = email,
             Events = body.Events,
         };
 
@@ -138,5 +137,15 @@ public static class PrincipalHelper
     {
         var sdk = new ClerkBackendApi(bearerAuth: ApiStartup.Configurations.ClerkAuth!.SecretKey);
         await sdk.Users.DeleteAsync(userId);
+    }
+
+#pragma warning disable MA0016 // Prefer using collection abstraction instead of implementation
+    public static async Task<GetUserListResponse> ListClerkUsers(List<string>? userIds)
+#pragma warning restore MA0016 // Prefer using collection abstraction instead of implementation
+    {
+        var sdk = new ClerkBackendApi(bearerAuth: ApiStartup.Configurations.ClerkAuth!.SecretKey);
+
+        var request = new GetUserListRequest() { UserId = userIds };
+        return await sdk.Users.ListAsync(request);
     }
 }

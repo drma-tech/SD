@@ -42,11 +42,7 @@ namespace SD.WEB.Modules.Auth
                 if (AppStateStatic.Principal != null) throw new InvalidOperationException("Principal is already set.");
                 if (AppStateStatic.User == null) throw new InvalidOperationException("User is null.");
 
-                AppStateStatic.Principal = new AuthPrincipal(AppStateStatic.UserId)
-                {
-                    DisplayName = AppStateStatic.User.FindFirst("name")?.Value,
-                    Email = AppStateStatic.User.FindFirst("email")?.Value,
-                };
+                AppStateStatic.Principal = new AuthPrincipal(AppStateStatic.UserId);
 
                 if (_terms1)
                 {

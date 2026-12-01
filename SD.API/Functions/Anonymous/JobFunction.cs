@@ -63,6 +63,8 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
             { "append_to_response", "videos" },
         };
 
+        var users = await PrincipalHelper.ListClerkUsers([.. docs.Select(d => d.Identity.RawId!)]);
+
         foreach (var doc in docs)
         {
             var newMovies = new List<string>();
@@ -70,9 +72,12 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
 
             var moviesToRemove = new List<WatchingListItem>();
 
+            var userId = doc.Identity.RawId;
+            var user = users.UserList!.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.OrdinalIgnoreCase)) ?? throw new InvestigationException("Clerk user not found");
+
             await ProcessMovies(client, parameters, doc, newMovies, moviesToRemove, cancellationToken);
             await ProcessShows(client, parameters, doc, newSeasons, cancellationToken);
-            await ProcessDocs(doc, newMovies, newSeasons, cancellationToken);
+            await ProcessDocs(doc, newMovies, newSeasons, user.EmailAddresses[0].EmailAddressValue, user.FirstName, cancellationToken);
         }
     }
 
@@ -125,7 +130,7 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
         }
     }
 
-    private async Task ProcessDocs(WatchingList doc, List<string> newMovies, List<string> newSeasons, CancellationToken cancellationToken)
+    private async Task ProcessDocs(WatchingList doc, List<string> newMovies, List<string> newSeasons, string? email, string? name, CancellationToken cancellationToken)
     {
         if (doc.Movies.Empty() && doc.Shows.Empty()) //if empty, delete the document
         {
@@ -139,12 +144,11 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
             if (newMovies.Count != 0 || newSeasons.Count != 0)
             {
                 var userId = doc.Identity.RawId;
-                var principal = await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("AuthPrincipal null");
 
                 var zepto = new ZeptoMailClient(factory, ApiStartup.Configurations.ZeptoMail!.ApiKey!);
-                if (principal.Email.NotEmpty())
+                if (email.NotEmpty())
                 {
-                    _ = zepto.SendFollowingTemplate(userId!, principal.Email, principal.DisplayName, franchises: newMovies.Count != 0 ? string.Join(", ", newMovies) : "No updates", series: newSeasons.Count != 0 ? string.Join(", ", newSeasons) : "No updates", cancellationToken);
+                    _ = zepto.SendFollowingTemplate(userId!, email, name, franchises: newMovies.Count != 0 ? string.Join(", ", newMovies) : "No updates", series: newSeasons.Count != 0 ? string.Join(", ", newSeasons) : "No updates", cancellationToken);
                 }
             }
         }
@@ -157,6 +161,8 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
             p => (!p.Notified.IsDefined() || !p.Notified) && (!p.Accesses.IsDefined() || !p.Accesses.Any() || p.Accesses.Max(a => a.Date) < DateTimeOffset.UtcNow.AddMonths(-3)),
             p => p.Take(100), cancellationToken);
 
+        var users = await PrincipalHelper.ListClerkUsers([.. docs.Select(d => d.Identity.RawId!)]);
+
         foreach (var doc in docs)
         {
             var userId = doc.Identity.RawId;
@@ -167,10 +173,12 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
             doc.Notified = true;
             await repo.UpsertItemAsync(doc);
 
+            var user = users.UserList!.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.OrdinalIgnoreCase)) ?? throw new InvestigationException("Clerk user not found");
+
             var zepto = new ZeptoMailClient(factory, ApiStartup.Configurations.ZeptoMail!.ApiKey!);
-            if (principal.Email.NotEmpty())
+            if (user.EmailAddresses.NotEmpty())
             {
-                _ = zepto.SendInactiveTemplate(userId!, principal.Email, principal.DisplayName, cancellationToken);
+                _ = zepto.SendInactiveTemplate(userId!, user.EmailAddresses[0].EmailAddressValue, user.FirstName, cancellationToken);
             }
         }
     }

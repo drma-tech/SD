@@ -1,6 +1,5 @@
 ﻿using Newtonsoft.Json;
 using SD.Common.Core.Types;
-using System.ComponentModel.DataAnnotations;
 using System.ComponentModel.DataAnnotations.Schema;
 
 namespace SD.Common.Models.Auth;
@@ -8,8 +7,6 @@ namespace SD.Common.Models.Auth;
 public class AuthPrincipal(string? id) : MainDocument(new MainIdentity(MainType.Principal, id))
 {
     public string? UserId { get; set; } = id;
-    public string? DisplayName { get; set; }
-    [DataType(DataType.EmailAddress)] public string? Email { get; set; }
     public string? StripeCustomerId { get; set; }
 
     public ISet<AuthSubscription> Subscriptions { get; set; } = new HashSet<AuthSubscription>();

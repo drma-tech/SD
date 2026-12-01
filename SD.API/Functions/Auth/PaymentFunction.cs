@@ -98,14 +98,17 @@ public class PaymentFunction(CosmosMainRepository repo, IHttpClientFactory facto
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "stripe/customer")] HttpRequestData req, CancellationToken cancellationToken)
     {
         var userId = await req.GetUserIdAsync();
+        var email = await req.GetUserEmailAsync();
+        var displayName = await req.GetDisplayNameAsync();
+
         var principal = await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("principal null");
 
         if (!principal.StripeCustomerId.Empty()) throw new InvestigationException("Stripe customer already exists");
 
         var customer = await new Stripe.CustomerService().CreateAsync(new Stripe.CustomerCreateOptions
         {
-            Name = principal.DisplayName,
-            Email = principal.Email,
+            Name = displayName,
+            Email = email,
             Metadata = new Dictionary<string, string>(StringComparer.Ordinal) {
                 { APP, APP_CODE },
                 { USERID, principal.UserId! },
