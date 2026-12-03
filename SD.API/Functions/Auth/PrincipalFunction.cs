@@ -145,7 +145,7 @@ public static class PrincipalHelper
     {
         var sdk = new ClerkBackendApi(bearerAuth: ApiStartup.Configurations.ClerkAuth!.SecretKey);
 
-        var request = new GetUserListRequest() { UserId = userIds };
+        var request = new GetUserListRequest() { UserId = userIds, Limit = 100 };
         return await sdk.Users.ListAsync(request);
     }
 }

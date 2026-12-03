@@ -2,6 +2,7 @@ using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Extensions.Logging;
 using Polly;
 using Polly.Extensions.Http;
 using Stripe;
@@ -24,6 +25,14 @@ var app = new HostBuilder()
     .ConfigureFunctionsWorkerDefaults(worker =>
     {
         worker.UseMiddleware<ApiMiddleware>();
+    })
+    .ConfigureLogging((context, logging) =>
+    {
+        logging.AddSentry(options =>
+        {
+            options.MinimumEventLevel = LogLevel.Warning;
+            options.MinimumBreadcrumbLevel = LogLevel.Warning;
+        });
     })
     .ConfigureAppConfiguration((hostContext, config) =>
     {
