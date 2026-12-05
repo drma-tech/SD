@@ -108,6 +108,9 @@ function loadClerkScript() {
 }
 
 async function initAuth() {
+    if (window.appConfig?.isBot === true) return;
+    if (window.appConfig?.blazorSupported !== true) return;
+
     const appLanguage = storage.getLocalStorage("app-language");
     const browserLanguage = (navigator.language || "en").split("-")[0];
     const localization = await getClerkLocalization(appLanguage ?? browserLanguage);
