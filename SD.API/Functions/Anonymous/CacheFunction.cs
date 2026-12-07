@@ -1,7 +1,6 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Caching.Distributed;
-using SD.API.Core.Auth;
 using SD.API.Core.Scraping;
 using SD.Common.Models.Franchise;
 using SD.Common.Models.List;
@@ -95,12 +94,13 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         return await req.CreateResponse(doc, TtlCache.SixHours, isPublic: true, cancellationToken);
     }
 
-    [Function("ImdbPopularMovies")]
-    public async Task<HttpResponseData?> ImdbPopularMovies(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/imdb-popular-movies")] HttpRequestData req, CancellationToken cancellationToken)
+    [Function("ImdbPopular")]
+    public async Task<HttpResponseData?> ImdbPopular(
+        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/imdb-popular")] HttpRequestData req, CancellationToken cancellationToken)
     {
+        var type = req.GetQueryParameter("type", allowedValues: ["movies", "tv"]);
         var mode = req.GetQueryParameter("mode", allowedValues: ["compact", "full"]);
-        var cacheKey = $"popular-movies-{mode}";
+        var cacheKey = $"popular-{type}-{mode}";
 
         var doc = await KeyedAsyncLock.GetOrCreateAsync(
         cacheKey,
@@ -109,7 +109,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         async cancellationToken =>
         {
             var client = factory.CreateClient("rapidapi");
-            var obj = await client.GetMostPopular<List<PopularScraping>>("most-popular-movies", cancellationToken);
+            var obj = await client.GetMostPopular<List<PopularScraping>>($"most-popular-{type}", cancellationToken);
 
             var compactModels = new MostPopularData();
 
@@ -137,56 +137,17 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         return await req.CreateResponse(doc, TtlCache.TwoDays, isPublic: true, cancellationToken);
     }
 
-    [Function("ImdbPopularTVs")]
-    public async Task<HttpResponseData?> ImdbPopularTVs(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/imdb-popular-tv")] HttpRequestData req, CancellationToken cancellationToken)
+    [Function("CacheRatings")]
+    public async Task<HttpResponseData?> CacheRatings(
+        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/ratings")] HttpRequestData req, CancellationToken cancellationToken)
     {
-        var mode = req.GetQueryParameter("mode", allowedValues: ["compact", "full"]);
-        var cacheKey = $"popular-tv-{mode}";
+        var type = req.GetQueryParameter("type", allowedValues: ["movie", "tv"]);
+        var typeEnum = EnumHelper.ParseToEnum<MediaType>(type);
 
-        var doc = await KeyedAsyncLock.GetOrCreateAsync(
-        cacheKey,
-        async cancellationToken => await cache.Get<MostPopularDataCache>(cacheKey, cancellationToken),
-        async cancellationToken => await cacheRepo.ReadItemAsync<MostPopularDataCache>(new CacheIdentity(cacheKey), cancellationToken),
-        async cancellationToken =>
-        {
-            var client = factory.CreateClient("rapidapi");
-            var obj = await client.GetMostPopular<List<PopularScraping>>("most-popular-tv", cancellationToken);
-
-            var compactModels = new MostPopularData();
-
-            foreach (var item in obj?.Take(string.Equals(mode, "compact", StringComparison.OrdinalIgnoreCase) ? 20 : 50) ?? [])
-            {
-                if (item == null) continue;
-
-                var image = item.thumbnails != null && item.thumbnails.Length > 1 ? item.thumbnails[1].url : null;
-
-                compactModels.Items.Add(new MostPopularDataDetail
-                {
-                    Id = item.id,
-                    Title = item.primaryTitle,
-                    Image = image,
-                    Year = item.startYear?.ToString(CultureInfo.InvariantCulture),
-                    IMDbRating = item.averageRating?.ToString("0.0", CultureInfo.InvariantCulture),
-                });
-            }
-
-            return await cacheRepo.CreateItemAsync(new MostPopularDataCache(cacheKey, compactModels));
-        },
-        async (value, cancellationToken) => await SaveCache(value, cacheKey, TtlCache.TwoDays, cancellationToken),
-        cancellationToken);
-
-        return await req.CreateResponse(doc, TtlCache.TwoDays, isPublic: true, cancellationToken);
-    }
-
-    [Function("CacheMovieRatings")]
-    public async Task<HttpResponseData?> CacheMovieRatings(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/ratings/movie")] HttpRequestData req, CancellationToken cancellationToken)
-    {
         var id = req.GetQueryParameter("id", pattern: @"^tt\d+$", required: false);
-        var tmdbId = req.GetQueryParameter("tmdb_id", positiveInteger: true, required: false);
+        var tmdbId = req.GetQueryParameter("tmdb_id", positiveInteger: true, required: typeEnum == MediaType.tv);
         var tmdbRating = req.GetQueryParameter("tmdb_rating", required: false);
-        if (id.Empty() && tmdbId.Empty()) throw new NotificationException("Missing required query parameters. Provide either 'id' (IMDb ID) or 'tmdb_id' (positive integer).");
+        if (typeEnum == MediaType.movie && id.Empty() && tmdbId.Empty()) throw new NotificationException("Missing required query parameters. Provide either 'id' (IMDb ID) or 'tmdb_id' (positive integer).");
 
         var ttl = TtlCache.OneDay;
 
@@ -205,56 +166,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
             {
                 imdbId = id,
                 tmdbId = tmdbId,
-                type = MediaType.movie,
-                tmdb = tmdbRating,
-            };
-
-            await cache.ExecuteWithCooldownAsync("filmshow", () => req.ProcessApiFilmShowRatings(factory, ratings, cancellationToken), cancellationToken);
-
-            //https://rapidapi.com/jpbermoy/api/movie-database-api1 rotten tomatoes
-
-            await cache.ExecuteWithCooldownAsync("moviesratings2", () => req.ProcessApiMoviesRatings2(factory, ratings, cancellationToken), cancellationToken);
-
-            ttl = CalculateTtl(releaseDate);
-
-            var doc = await cacheRepo.CreateItemAsync(new RatingsCache(id.NotEmpty() ? id : tmdbId!, ratings, ttl));
-
-            await TrySaveCertifiedSd(doc, releaseDate, 8498673, tmdbId, MediaType.movie, factory, cancellationToken);
-
-            return doc;
-        },
-        async (value, cancellationToken) => await SaveCache(value, cacheKey, ttl, cancellationToken),
-        cancellationToken);
-
-        return await req.CreateResponse(doc, ttl, isPublic: true, cancellationToken);
-    }
-
-    [Function("CacheShowRatings")]
-    public async Task<HttpResponseData?> CacheShowRatings(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/ratings/show")] HttpRequestData req, CancellationToken cancellationToken)
-    {
-        var id = req.GetQueryParameter("id", pattern: @"^tt\d+$", required: false);
-        var tmdbId = req.GetQueryParameter("tmdb_id", positiveInteger: true, required: true)!;
-        var tmdbRating = req.GetQueryParameter("tmdb_rating", required: false);
-
-        var ttl = TtlCache.OneDay;
-
-        _ = DateTime.TryParseExact(req.GetQueryParameter("release_date", required: false), "yyyy-MM-dd", CultureInfo.InvariantCulture, DateTimeStyles.None, out var releaseDate);
-        var cacheKey = $"rating_{(id.NotEmpty() ? id : tmdbId)}";
-
-        if (releaseDate > DateTime.Now.AddDays(-7)) return null; //don't get ratings for new releases (first week of launch)
-
-        var doc = await KeyedAsyncLock.GetOrCreateAsync(
-        cacheKey,
-        async cancellationToken => await cache.Get<RatingsCache>(cacheKey, cancellationToken),
-        async cancellationToken => await cacheRepo.ReadItemAsync<RatingsCache>(new CacheIdentity(cacheKey), cancellationToken),
-        async cancellationToken =>
-        {
-            var ratings = new Ratings()
-            {
-                imdbId = id,
-                tmdbId = tmdbId,
-                type = MediaType.tv,
+                type = typeEnum,
                 tmdb = tmdbRating,
             };
 
@@ -268,7 +180,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
 
             var doc = await cacheRepo.CreateItemAsync(new RatingsCache(id.NotEmpty() ? id : tmdbId, ratings, ttl));
 
-            await TrySaveCertifiedSd(doc, releaseDate, 8498675, tmdbId, MediaType.tv, factory, cancellationToken);
+            await TrySaveCertifiedSd(doc, releaseDate, typeEnum == MediaType.movie ? 8498673 : 8498675, tmdbId, typeEnum, factory, cancellationToken);
 
             return doc;
         },
@@ -280,7 +192,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
 
     [Function("CacheMovieReviews")]
     public async Task<HttpResponseData?> CacheMovieReviews(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/reviews/movies")] HttpRequestData req, CancellationToken cancellationToken)
+        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/reviews")] HttpRequestData req, CancellationToken cancellationToken)
     {
         var id = req.GetQueryParameter("id", pattern: @"^tt\d+$");
 

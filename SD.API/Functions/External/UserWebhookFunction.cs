@@ -1,6 +1,5 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using SD.API.Core.Auth;
 using SD.API.Core.Models;
 using SD.API.Functions.Auth;
 using Svix.Exceptions;
@@ -9,7 +8,7 @@ using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 
-namespace SD.API.Functions.Webhook;
+namespace SD.API.Functions.External;
 
 public class UserWebhookFunction(CosmosMainRepository repo)
 {

@@ -8,7 +8,7 @@ using SD.Common.Models.Auth;
 using System.Net;
 using System.Net.Http.Json;
 
-namespace SD.API.Functions.Webhook;
+namespace SD.API.Functions.External;
 
 public class PaymentWebhookFunction(CosmosMainRepository repo, IHostEnvironment hostEnvironment)
 {

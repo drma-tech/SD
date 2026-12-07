@@ -14,7 +14,7 @@ namespace SD.API.Core
         private static readonly Lock SyncRoot = new();
         private static readonly Dictionary<string, LockEntry> Locks = new(StringComparer.OrdinalIgnoreCase);
 
-        public static async Task<T?> GetOrCreateAsync<T>(string key, Func<CancellationToken, Task<T?>> getCache, Func<CancellationToken, Task<T?>> getPersistent, Func<CancellationToken, 
+        public static async Task<T?> GetOrCreateAsync<T>(string key, Func<CancellationToken, Task<T?>> getCache, Func<CancellationToken, Task<T?>> getPersistent, Func<CancellationToken,
             Task<T?>> create, Func<T?, CancellationToken, Task> saveCache, CancellationToken cancellationToken) where T : class
         {
             var result = await getCache(cancellationToken);

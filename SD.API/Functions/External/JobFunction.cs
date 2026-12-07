@@ -7,7 +7,7 @@ using SD.Common.Models.Auth;
 using SD.Common.Models.List.Tmdb;
 using System.Globalization;
 
-namespace SD.API.Functions.Anonymous;
+namespace SD.API.Functions.External;
 
 public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
 {

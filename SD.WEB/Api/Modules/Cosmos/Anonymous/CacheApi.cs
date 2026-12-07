@@ -24,7 +24,7 @@ public class ImdbPopularApi(IHttpClientFactory factory) : ApiCosmos<MostPopularD
 
         if (type == MediaType.movie)
         {
-            var result = await GetAsync("public/cache/imdb-popular-movies".ConfigureParameters(stringParameters), setNewVersion: false, states: [], cancellationToken);
+            var result = await GetAsync("public/cache/imdb-popular?type=movies".ConfigureParameters(stringParameters), setNewVersion: false, states: [], cancellationToken);
 
             foreach (var item in result?.Data?.Items ?? [])
             {
@@ -33,7 +33,7 @@ public class ImdbPopularApi(IHttpClientFactory factory) : ApiCosmos<MostPopularD
         }
         else if (type == MediaType.tv)
         {
-            var result = await GetAsync("public/cache/imdb-popular-tv".ConfigureParameters(stringParameters), setNewVersion: false, states: [], cancellationToken);
+            var result = await GetAsync("public/cache/imdb-popular?type=tv".ConfigureParameters(stringParameters), setNewVersion: false, states: [], cancellationToken);
 
             foreach (var item in result?.Data?.Items ?? [])
             {
@@ -96,19 +96,19 @@ public class CacheRatingsApi(IHttpClientFactory http) : ApiCosmos<RatingsCache>(
 {
     public async Task<RatingsCache?> GetMovieRatings(string? id, string? tmdbId, string? title, DateTime? releaseDate, string? tmdbRating, RenderControlState<RatingsCache?> state, CancellationToken cancellationToken)
     {
-        return await GetAsync($"public/cache/ratings/movie?id={id}&tmdb_id={tmdbId}&title={title}&release_date={releaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&tmdb_rating={tmdbRating}", setNewVersion: false, [state], cancellationToken);
+        return await GetAsync($"public/cache/ratings?type={nameof(MediaType.movie)}&id={id}&tmdb_id={tmdbId}&title={title}&release_date={releaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&tmdb_rating={tmdbRating}", setNewVersion: false, [state], cancellationToken);
     }
 
     public async Task<RatingsCache?> GetShowRatings(string? id, string? tmdbId, string? title, DateTime? releaseDate, string? tmdbRating, RenderControlState<RatingsCache?> state, CancellationToken cancellationToken)
     {
-        return await GetAsync($"public/cache/ratings/show?id={id}&tmdb_id={tmdbId}&title={title}&release_date={releaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&tmdb_rating={tmdbRating}", setNewVersion: false, [state], cancellationToken);
+        return await GetAsync($"public/cache/ratings?type={nameof(MediaType.tv)}&id={id}&tmdb_id={tmdbId}&title={title}&release_date={releaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}&tmdb_rating={tmdbRating}", setNewVersion: false, [state], cancellationToken);
     }
 }
 
 public class CacheMetaCriticApi(IHttpClientFactory http) : ApiCosmos<MetaCriticCache>(http, ApiType.Anonymous, key: null, [], typeInfo: ApiContext.Default.MetaCriticCache)
 {
-    public async Task<MetaCriticCache?> GetMovieReviews(string? id, string? title, DateTime? releaseDate, RenderControlState<MetaCriticCache?> state, CancellationToken cancellationToken)
+    public async Task<MetaCriticCache?> GetReviews(string? id, string? title, DateTime? releaseDate, RenderControlState<MetaCriticCache?> state, CancellationToken cancellationToken)
     {
-        return await GetAsync($"public/cache/reviews/movies?id={id}&title={title}&release_date={releaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}", setNewVersion: false, [state], cancellationToken);
+        return await GetAsync($"public/cache/reviews?id={id}&title={title}&release_date={releaseDate?.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture)}", setNewVersion: false, [state], cancellationToken);
     }
 }

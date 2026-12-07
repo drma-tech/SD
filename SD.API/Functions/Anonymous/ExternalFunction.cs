@@ -1,6 +1,5 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using SD.API.Core.Auth;
 using System.Net;
 
 namespace SD.API.Functions.Anonymous;
