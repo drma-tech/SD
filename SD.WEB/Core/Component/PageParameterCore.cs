@@ -9,7 +9,7 @@ namespace SD.WEB.Core.Component
 
         [Parameter] public string? Culture { get; set; }
 
-        protected override bool ShowExceptions => true;
+        protected override bool ShowExceptions => false;
 
         protected override async Task OnAfterRenderAsync(bool firstRender)
         {
