@@ -58,7 +58,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         async (value, cancellationToken) => await SaveCache(value, cacheKey, TtlCache.HalfDay, cancellationToken),
         cancellationToken);
 
-        return await req.CreateResponse(doc, TtlCache.HalfDay, isPublic: true, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.HalfDay, CacheMode.Public, cancellationToken);
     }
 
     [Function("CacheTrailers")]
@@ -91,7 +91,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         async (value, cancellationToken) => await SaveCache(value, cacheKey, TtlCache.SixHours, cancellationToken),
         cancellationToken);
 
-        return await req.CreateResponse(doc, TtlCache.SixHours, isPublic: true, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.SixHours, CacheMode.Public, cancellationToken);
     }
 
     [Function("ImdbPopular")]
@@ -134,7 +134,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         async (value, cancellationToken) => await SaveCache(value, cacheKey, TtlCache.TwoDays, cancellationToken),
         cancellationToken);
 
-        return await req.CreateResponse(doc, TtlCache.TwoDays, isPublic: true, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.TwoDays, CacheMode.Public, cancellationToken);
     }
 
     [Function("CacheRatings")]
@@ -187,7 +187,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         async (value, cancellationToken) => await SaveCache(value, cacheKey, ttl, cancellationToken),
         cancellationToken);
 
-        return await req.CreateResponse(doc, ttl, isPublic: true, cancellationToken);
+        return await req.CreateResponse(doc, ttl, CacheMode.Public, cancellationToken);
     }
 
     [Function("CacheMovieReviews")]
@@ -227,7 +227,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
         async (value, cancellationToken) => await SaveCache(value, cacheKey, ttl, cancellationToken),
         cancellationToken);
 
-        return await req.CreateResponse(doc, ttl, isPublic: true, cancellationToken);
+        return await req.CreateResponse(doc, ttl, CacheMode.Public, cancellationToken);
     }
 
     [Function("CacheFranchise")]
@@ -245,7 +245,7 @@ public partial class CacheFunction(CosmosCacheRepository cacheRepo, IDistributed
             await SaveCache(doc, cacheKey, TtlCache.OneWeek, cancellationToken);
         }
 
-        return await req.CreateResponse(doc, TtlCache.OneWeek, isPublic: true, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.OneWeek, CacheMode.Public, cancellationToken);
     }
 
     //[Function("FranchiseSync")]
