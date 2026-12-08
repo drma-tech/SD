@@ -27,8 +27,8 @@ public class MyProvidersFunction(CosmosMainRepository repo)
 
         obj ??= new MyProviders(userId);
 
-        var item = await req.GetBody<MyProvidersItem>(cancellationToken);
-        obj.AddItem(new HashSet<MyProvidersItem>([item]));
+        var body = await req.GetBody<MyProvidersItem>(cancellationToken);
+        obj.AddItem(new HashSet<MyProvidersItem>([body]));
 
         return await repo.UpsertItemAsync(obj);
     }
