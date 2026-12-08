@@ -66,28 +66,6 @@ public class PrincipalFunction(CosmosMainRepository repo, IHttpClientFactory fac
         return principal;
     }
 
-    [Function("PrincipalEvent")]
-    public async Task<AuthPrincipal> PrincipalEvent(
-       [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "principal/event")] HttpRequestData req, CancellationToken cancellationToken)
-    {
-        var userId = await req.GetUserIdAsync();
-        var ip = req.GetUserIP(includePort: true);
-
-        var principal = await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("Client null");
-
-        var app = req.GetQueryParameter("app", required: false);
-        var msg = req.GetQueryParameter("msg", required: false);
-
-        principal.Events.Add(new EventItem(app, msg, ip));
-
-        if (principal.Events.Count > 10)
-        {
-            SentrySdk.CaptureMessage("Too many events for principal. Investigation needed.");
-        }
-
-        return await repo.UpsertItemAsync(principal);
-    }
-
     [Function("PrincipalRemove")]
     public async Task PrincipalRemove(
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Delete, Route = "principal/remove")] HttpRequestData req, CancellationToken cancellationToken)
