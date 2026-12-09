@@ -716,125 +716,97 @@
     {
         <h1 class="support-title">Privacy Policy</h1>
         <div class="support-subtitle">
-            This Privacy Policy explains how DRMA Tech (Delivering Reliable Modern Apps Tech OÜ), the company operating Streaming Discovery (<a href="@AppInfo.WebSite" target="_blank" rel="noopener">@AppInfo.WebSite</a>), collects, uses, and shares information when you visit or use our website, applications, and related services.
+            This Privacy Policy explains how DRMA Tech (Delivering Reliable Modern Apps Tech OÜ), the company operating Streaming Discovery (<a href="@AppInfo.WebSite" target="_blank" rel="noopener">@AppInfo.WebSite</a>), handles information when you use our website, applications, and related services.
         </div>
         <div class="support-section">
             <h2>1. Information We Collect</h2>
-            <p><b>Account information.</b> Account authentication is provided by Clerk, which manages your authentication credentials and account profile. Streaming Discovery uses your Clerk account identifier to associate your account with information stored in our application database. We do not store your email address in our first-party application database. When a feature requires it, our backend may obtain your email address from the authenticated Clerk token and provide it to a service provider where necessary for that feature, such as payment or communication services.</p>
-            <p><b>Your preferences and activity.</b> When you use account features, we process information about your selected streaming services and regions, titles added to your wishlist, movies and shows you mark as watched, watched episodes, and preferences such as language, region, and display settings.</p>
-            <p><b>Device and usage information.</b> When you use Streaming Discovery, we and our service providers may process information such as your IP address, approximate country or region, browser and device type, operating system, application version, pages viewed, interactions with the service, and diagnostic information. IP addresses and related access or activity records may be used for security, fraud prevention, troubleshooting, and service reliability. This information helps us operate, protect, and improve the service.</p>
-            <p><b>Communications and feedback.</b> If you contact us, submit feedback, or suggest a feature, we process the information and message you provide so we can respond and improve the service.</p>
-            <p><b>Subscription information.</b> If you subscribe, we process information needed to manage your subscription, such as the payment provider, plan, subscription status, and transaction references. Payment providers collect and process payment details as described in their own privacy policies.</p>
-            <p>You can use some discovery features without an account. Features that save preferences or viewing activity require you to sign in.</p>
+            <p><b>Account and saved information.</b> Clerk manages sign-in and account authentication. Streaming Discovery uses a Clerk account identifier to associate your account with saved preferences, lists, and viewing activity. We do not store your email address in our application database. When needed for a feature, we may obtain it from your authenticated session and share it with the relevant provider.</p>
+            <p><b>Device and usage information.</b> We and our service providers may process your IP address, approximate location, device and browser details, app version, pages viewed, interactions, and diagnostic information. IP addresses and access records may be used to protect the service, prevent fraud, investigate errors, and maintain reliability.</p>
+            <p><b>Communications and subscriptions.</b> If you contact us or submit feedback, we process the information you provide so we can respond. If you subscribe, we process information needed to manage the subscription, such as the provider, plan, status, transaction identifiers, and platform receipt data where needed for verification.</p>
+            <p>Some discovery features are available without an account. Saving preferences or viewing activity requires you to sign in.</p>
         </div>
         <div class="support-section">
             <h2>2. How We Use Information</h2>
-            <p>We use the information described above to:</p>
-            <ul>
-                <li>Provide Streaming Discovery and its features, including account access, personalized settings, and saved lists.</li>
-                <li>Remember your streaming preferences and viewing activity.</li>
-                <li>Show content and availability information relevant to your language and region.</li>
-                <li>Process and manage subscriptions and related customer support.</li>
-                <li>Send important account, service, and subscription communications, as well as updates you have requested.</li>
-                <li>Respond to questions, feedback, and support requests.</li>
-                <li>Maintain the security, reliability, and performance of the service.</li>
-                <li>Understand how the service is used and improve its features and user experience.</li>
-                <li>Comply with applicable laws and protect our rights and the rights of our users.</li>
-            </ul>
+            <p>We use information to provide account features and saved content, personalize your experience, show content relevant to your language and region, manage subscriptions, respond to requests, maintain security and reliability, improve the service, and meet legal obligations.</p>
         </div>
         <div class="support-section">
             <h2>3. Legal Bases for Processing</h2>
-            <p>We process personal information only when a valid legal basis applies. Depending on the purpose and circumstances, those bases may include performance of a contract or steps requested before entering into a contract, compliance with a legal obligation, the establishment or exercise of legal claims, legitimate interests following an assessment of individuals' rights and expectations, and consent where required or relied upon.</p>
-            <p>Information necessary to create and maintain an account, provide requested features, and manage subscriptions is required for those purposes. Where processing relies on consent, you may refuse or withdraw it without affecting the lawfulness of processing carried out before withdrawal, subject to the effect on features that depend on that processing.</p>
-            <p>Personalized advertising, non-essential measurement, and similar technologies will be used only where a valid legal basis exists and, where required, after prior and specific consent. Refusing such technologies should not prevent access to features that do not depend on them.</p>
-            <p>For versions distributed through app stores, the privacy information published on the store listing describes the declared data collection, use, and sharing practices for the distributed version and is available for review before installation. This information supplements this Policy and provides pre-installation transparency, but it is not blanket authorization for all processing and does not replace operating-system permissions, in-app notices, or specific consent where required by law or platform rules.</p>
+            <p>We process personal information when we have a valid legal basis. Depending on the purpose, this may include providing a service you request, meeting legal obligations, protecting our rights and the service, pursuing legitimate interests where permitted, or obtaining your consent where required.</p>
+            <p>Where processing relies on consent, you can refuse or withdraw it. This does not affect processing that took place before withdrawal, but features that depend on the information may no longer work.</p>
+            <p>We provide privacy information for each app-store version through its store listing. Store disclosures do not replace in-app notices, device permissions, or consent required by law.</p>
         </div>
         @* TODO: Implement privacy controls by purpose, jurisdiction, and distribution channel, not a generic first-launch consent flow. Store privacy labels and listings are disclosures, not blanket consent and do not automatically satisfy a legal consent requirement. Inventory each SDK's actual data, purposes, recipients, and collection timing, then document the applicable lawful basis. Where consent is not required and another lawful basis is valid, provide the required notice and applicable objection/opt-out controls; do not describe an opt-out as consent. Where consent is required, obtain specific, informed, affirmative consent before the relevant processing, allow refusal and withdrawal, and do not block unrelated functionality. iOS: Apple App Review Guideline 5.1.1(ii) generally requires consent for user or usage data, but permits processing based on legitimate interests under the GDPR or a similar law when all legal conditions are met. ATT is only for Apple's cross-company tracking/IDFA scope; do not duplicate it or treat it as general analytics consent. Google Play: Data Safety is disclosure; prominent in-app disclosure and affirmative consent apply to unexpected personal/sensitive data collection under Play policy. Request OS permissions only for protected device APIs. Huawei AppGallery: verify the mainland-China requirements against the actual personal information collected by the app and each SDK; obtain the required privacy-statement agreement before covered collection, and use the hosted AppGallery prompt if configured. Xiaomi GetApps: apply the developer-agreement consent requirement to collection of personally identifiable information actually in scope, not as a blanket permission for every SDK. Amazon and Microsoft store disclosures do not replace applicable legal requirements or OS permissions. Browser/PWA: implement jurisdiction-specific cookie, storage, analytics, and advertising controls, obtaining prior consent only where required and providing opt-out/objection where applicable. Keep store declarations aligned with actual app and SDK behavior. *@
         <div class="support-section">
             <h2>4. Cookies and Similar Technologies</h2>
-            <p>Streaming Discovery and the services we use may rely on cookies and similar technologies, including browser storage, to remember preferences, support essential features, understand how the service is used, and display or measure advertising.</p>
-            <p>These technologies may be provided by us or by third parties, including Google Analytics, Microsoft Clarity, and Google AdSense. They may collect information about your device, browser, and interactions with the service.</p>
-            <p>You can manage or delete cookies through your browser settings. You can also review Google's advertising personalization options through Google's ad settings. Blocking cookies or similar technologies may affect some features, and browser settings may not control every technology used by third parties.</p>
+            <p>Our website and third-party services may use cookies and browser storage to remember preferences, support essential features, measure usage, and display advertising. You can manage cookies through your browser settings. Some third-party technologies may have separate controls, and blocking them may affect certain features.</p>
         </div>
         <div class="support-section">
-            <h2>5. Analytics, Service Improvement, and Advertising</h2>
-            <p>We use third-party services to understand how Streaming Discovery is used, identify technical issues, collect feedback, and support advertising:</p>
+            <h2>5. Analytics, Feedback, and Advertising</h2>
+            <p>Depending on the service and features you use, we may use:</p>
             <ul>
-                <li><b>Google Analytics</b> helps us understand general usage of the service, such as which pages and features are used.</li>
-                <li><b>Microsoft Clarity</b> helps us understand how visitors interact with the service, including navigation and on-page interactions.</li>
-                <li><b>Sentry</b> helps us identify errors and diagnose technical problems.</li>
-                <li><b>UserJot</b> allows users to submit feedback and feature requests. When you submit feedback while signed in, information associated with your account, which may include your email address and account identifier, may be shared with UserJot so the feedback can be handled in context and we can respond to you.</li>
-                <li><b>Google AdSense</b> displays advertisements. Google and its advertising partners may use cookies or similar technologies and process device, browser, and advertising-related information to deliver, measure, and protect advertisements. The type of advertising shown may depend on your location, applicable law, and available advertising settings.</li>
+                <li><b>Google Analytics</b> and <b>Microsoft Clarity</b> to understand how people use and interact with the service.</li>
+                <li><b>Sentry</b> to identify errors and diagnose technical issues.</li>
+                <li><b>UserJot</b> to receive feedback and feature requests. If you submit feedback while signed in, information associated with your account, which may include your email address and account identifier, may be shared so we can respond.</li>
+                <li><b>Google AdSense</b> to display and measure advertisements. Google and its advertising partners may process device, browser, and advertising-related information, subject to your location, applicable law, and available settings.</li>
             </ul>
         </div>
         <div class="support-section">
             <h2>6. How We Share Information</h2>
-            <p>We do not sell your personal information for money. We share information only when needed to provide, maintain, protect, or improve Streaming Discovery, to process a transaction you request, or when required by law.</p>
-            <p>Depending on the features you use, information may be shared with these categories of service providers:</p>
-            <ul>
-                <li><b>Authentication providers:</b> Clerk, which helps us manage account registration and sign-in.</li>
-                <li><b>Hosting and infrastructure providers:</b> Microsoft Azure, which supports the operation and storage of the service.</li>
-                <li><b>Analytics and diagnostics providers:</b> Google Analytics, Microsoft Clarity, and Sentry, which help us understand service usage and resolve technical issues.</li>
-                <li><b>Feedback providers:</b> UserJot, which supports feedback and feature requests.</li>
-                <li><b>Advertising providers:</b> Google AdSense and its advertising partners, which support the display and measurement of advertisements.</li>
-                <li><b>Payment providers:</b> Stripe and, depending on the platform, region, and availability, Apple, Google Play, Microsoft Store, or Paddle. These providers process payments or subscriptions when the corresponding purchase option is offered. Not every provider or payment method is available to every user.</li>
-                <li><b>Email providers:</b> ZeptoMail, which helps us deliver account and service-related emails.</li>
-            </ul>
-            <p>Some disclosures to analytics or advertising providers may be considered a “share” of personal information for cross-context behavioral advertising under certain privacy laws, even when no money is exchanged. For more information about applicable choices, see our <a href=@($"/{Culture}/legal/do-not-sell")>Do Not Sell or Share My Personal Information</a> page.</p>
-            <p>We may also disclose information if necessary to comply with legal obligations, respond to lawful requests, protect users, or defend our rights. If our business is involved in a merger, acquisition, or sale of assets, information may be transferred as part of that transaction, subject to applicable privacy requirements.</p>
+            <p>We do not sell personal information for money. We share information only as needed to operate the service, provide features you request, process payments, protect the service, or meet legal obligations.</p>
+            <p>Depending on the features you use, information may be shared with Clerk for authentication; Microsoft Azure for hosting and infrastructure; Google Analytics, Microsoft Clarity, and Sentry for analytics and diagnostics; UserJot for feedback; Google AdSense and its advertising partners for advertising; Stripe, Apple, Google Play, Microsoft Store, or Paddle for payments; and ZeptoMail for service-related email.</p>
+            <p>Some disclosures to analytics or advertising providers may count as sharing for cross-context behavioral advertising under certain privacy laws, even when no money is exchanged. See our <a href=@($" /{Culture}/legal/do-not-sell".Trim())>Do Not Sell or Share My Personal Information</a> page for applicable choices.</p>
+            <p>We may also disclose information to comply with the law, respond to lawful requests, protect users, or defend our rights. If our business is involved in a merger, acquisition, or asset sale, information may be transferred as part of that transaction, subject to applicable law.</p>
         </div>
         <div class="support-section">
             <h2>7. Third-Party Content and Services</h2>
-            <p>Streaming Discovery uses third-party content services, including TMDB and services accessed through RapidAPI, to provide movie and TV information such as titles, descriptions, ratings, images, trailers, and availability details. When you search for or view content, relevant search terms, content identifiers, language, or region information may be sent to those providers to retrieve the requested information.</p>
-            <p>When you follow a link to another website or service, that provider's own terms and privacy policy apply. We do not control how third parties operate their services or handle information they collect independently.</p>
+            <p>We use TMDB and services accessed through RapidAPI to provide movie and TV information. When you search for or view content, relevant search terms, content identifiers, language, or region may be sent to those providers to retrieve the information you request.</p>
+            <p>When you follow a link to another service, that provider's own terms and privacy policy apply. We do not control information that third parties collect independently.</p>
         </div>
         <div class="support-section">
             <h2>8. Payments and Subscriptions</h2>
-            <p>Subscription and payment options may vary depending on your device, platform, region, and current availability. Where offered, payments may be handled by Stripe, Apple, Google Play, Microsoft Store, or Paddle. The relevant provider will explain what information it collects to process your payment.</p>
-            <p>We receive and retain subscription-related information needed to provide and manage your plan, such as the payment provider, subscription status, plan details, transaction identifiers, and, where required for subscription verification, receipt data provided by the relevant platform. For example, Apple receipt data may be stored with the associated subscription record so that we can verify and manage the subscription. We do not receive your full payment card details when those details are entered directly with the payment provider.</p>
-            <p>Account deletion and subscription cancellation are separate processes. You may request account deletion even if you have an active subscription. Deleting your account does not cancel the subscription or stop future charges, so you must cancel it directly with the payment provider or platform through which you purchased it. We retain only subscription records necessary to comply with legal obligations, resolve disputes, prevent fraud, or evidence transactions, for the applicable retention period.</p>
+            <p>Payment options vary by device, platform, region, and availability. Payments may be handled by Stripe, Apple, Google Play, Microsoft Store, or Paddle. These providers process payment details under their own privacy policies. We do not receive full card details when you enter them directly with the payment provider.</p>
+            <p>We retain subscription information needed to manage and verify your plan. This may include transaction identifiers and platform receipt data, such as Apple receipt data associated with a subscription.</p>
+            <p>Deleting your Streaming Discovery account does not cancel a subscription or stop future charges. You must cancel it separately through the provider or platform where you purchased it.</p>
         </div>
         <div class="support-section">
             <h2>9. Data Retention and Account Deletion</h2>
-            <p>We keep personal information for as long as necessary to provide the service, maintain your account and saved content, meet legal obligations, resolve disputes, and protect the service.</p>
-            <p>You can request account deletion through the Help Center or the contact channel listed in this Policy. An active subscription does not prevent us from receiving or processing your deletion request. Deleting your account does not cancel the subscription or stop future charges, which must be cancelled separately with the relevant payment provider or purchase platform.</p>
-            <p>After verifying the request, we delete first-party account data associated with the account identifier, including saved application data and related authentication and activity records, unless specific information must be retained for a permitted legal, financial, security, or operational reason. We do not use an email address as the account identifier in our application database. Where information must be retained, we limit it to what is necessary, restrict access, and keep it only for the applicable period. Backup copies are removed according to their overwrite cycle and are not restored for other purposes. Information independently held by third-party providers is subject to their own policies and deletion procedures.</p>
+            <p>We keep information only for as long as needed to provide the service, maintain saved content, meet legal obligations, resolve disputes, and protect the service.</p>
+            <p>You can request account deletion through the Help Center or by contacting us. After verifying your request, we delete first-party account data associated with your account identifier, including saved application data and related authentication and activity records, unless specific information must be retained for legal, financial, or security reasons.</p>
+            <p>Any information we must retain is limited to what is necessary, access-restricted, and kept only for the applicable period. Backup copies are removed through their normal overwrite cycle. Information held independently by third-party providers is subject to their own policies and deletion procedures. Account deletion does not cancel an active subscription.</p>
             @* TODO: Define and implement retention periods by data category, including billing records, backups, and support tickets. Document third-party deletion procedures and verify their completion where supported. *@
         </div>
         <div class="support-section">
             <h2>10. Your Privacy Rights and Choices</h2>
-            <p>Depending on the applicable law, you may have the right to obtain confirmation of processing and access to your personal information; correct inaccurate, incomplete, or outdated information; request anonymization, blocking, or deletion of unnecessary, excessive, or unlawfully processed information; request portability subject to applicable rules and trade secrets; request deletion of information processed on the basis of consent, subject to legal retention exceptions; receive information about public and private entities with which information is shared; receive information about the consequences of refusing consent; withdraw consent; object to certain processing; and lodge a complaint with the competent data protection authority, including the ANPD in Brazil.</p>
-            <p>You can download certain account information using the Download Data feature in the Help Center. You can also submit privacy requests through the Help Center or contact us at <a href="mailto:support@streamingdiscovery.com">support@streamingdiscovery.com</a>. We may ask for information to confirm that a request relates to you before responding.</p>
-            <p>Some information may need to be retained where required by law or where a valid legal or security reason applies. Your rights may vary depending on your location and the applicable law.</p>
+            <p>Depending on the law that applies to you, you may have the right to access, correct, delete, or receive a copy of your personal information; request limits on or object to certain processing; withdraw consent; and complain to a data protection authority, including Brazil's ANPD. Some rights are subject to legal exceptions.</p>
+            <p>You can download certain account information through the Download Data feature in the Help Center. For privacy requests, use the Help Center or email <a href="mailto:support@streamingdiscovery.com">support@streamingdiscovery.com</a>. We may ask you to verify your identity before responding.</p>
         </div>
         <div class="support-section">
             <h2>11. Public and Shared Lists</h2>
-            <p>Streaming Discovery includes curated public lists that visitors can view. If you create or share a list using a public link, people who have access to that link may be able to view and share its contents. Keep in mind that information made public or shared with others may be copied or redistributed by them.</p>
-            <p>Private lists remain private unless you choose to share them using a public link or another sharing feature.</p>
+            <p>Some lists are public and can be viewed by visitors. Anyone with a public sharing link may be able to view or share the list. Information shared publicly may be copied or redistributed by others. Private lists remain private unless you choose to share them.</p>
         </div>
         <div class="support-section">
             <h2>12. Children’s Privacy</h2>
-            <p>Streaming Discovery is intended for a general audience and is not directed at children where use of the service or collection of their personal information would be prohibited by applicable law. We do not knowingly collect personal information from children in circumstances where parental consent is required. If you believe a child has provided personal information to us improperly, please contact us.</p>
+            <p>Streaming Discovery is intended for a general audience and is not directed at children where their use of the service or collection of their information is prohibited by law. If you believe a child has provided us with personal information improperly, please contact us.</p>
         </div>
         <div class="support-section">
             <h2>13. Security and International Transfers</h2>
-            <p>We use reasonable technical and organizational safeguards designed to protect personal information against unauthorized access, loss, misuse, or disclosure. Our approach includes data minimization: authentication is managed separately by Clerk, our application database uses an account identifier rather than storing email addresses, and account-associated application records are removed when an account is deleted unless a limited retention exception applies. We aim to process only the information needed for each feature and to limit access to information based on operational needs. No online service can guarantee complete security.</p>
-            <p>DRMA Tech is established in Estonia and uses service providers that may process information in Brazil, the European Economic Area, the United States, and other countries, depending on the infrastructure and providers actually used. International transfers will take place only where supported by a valid legal basis and transfer mechanism under applicable law, such as an adequacy decision, standard contractual clauses approved by the ANPD, or another legally permitted mechanism. Where applicable, you may request information about destination countries, recipients, purposes, and safeguards.</p>
+            <p>Privacy is an important part of how we design Streaming Discovery. We aim to collect and retain only the information needed to provide each feature. For example, authentication is managed separately by Clerk, and our application database uses an account identifier rather than storing email addresses. This separation is intended to reduce the amount of directly identifying information in our application data and limit the impact if that data is accessed without the separate account information. The identifier can still link records to the same account, so this data is not anonymous. We use reasonable technical and organizational safeguards, but no online service can guarantee complete security.</p>
+            <p>DRMA Tech is established in Estonia. Our service providers may process information in Brazil, the European Economic Area, the United States, and other countries. Where required, international transfers are protected by a legal transfer mechanism under applicable law.</p>
             @* TODO: Inventory actual hosting, authentication, analytics, advertising, email, payment, and support data locations and subprocessors. Verify the applicable LGPD/GDPR transfer mechanism and execute required contractual clauses before transfers. Publish exact destination countries, recipient identities, purposes, safeguards, and controller contact details. *@
         </div>
         <div class="support-section">
             <h2>14. Changes to This Privacy Policy</h2>
-            <p>We may update this Privacy Policy from time to time to reflect changes to Streaming Discovery, our service providers, or applicable laws. The latest version will be published on this page with its updated date. Where required, we will provide additional notice of material changes.</p>
+            <p>We may update this Policy when the service, our providers, or applicable laws change. The latest version and its update date will always be published on this page. We will provide additional notice of significant changes where required.</p>
         </div>
         <div class="support-section">
             <h2>15. Contact Us</h2>
-            <p>To exercise your rights or contact the data controller, email <a href="mailto:support@streamingdiscovery.com">support@streamingdiscovery.com</a> or use the <a href=@($"/{Culture}/help")>Help Center</a>. We will respond within the periods required by applicable law and explain any legal reason preventing us from fulfilling a request.</p>
+            <p>For privacy requests or questions, email <a href="mailto:support@streamingdiscovery.com">support@streamingdiscovery.com</a> or use the <a href=@($" /{Culture}/help".Trim())>Help Center</a>. We will respond within the time required by applicable law.</p>
             @* TODO: Publish the controller's full registered postal address and identify the privacy contact or Data Protection Officer where legally required. Implement request tracking and statutory response deadlines for LGPD and GDPR requests. *@
             <p>DRMA Tech (Delivering Reliable Modern Apps Tech OÜ) operates Streaming Discovery. For general company inquiries, contact <a href="mailto:contact@drma-tech.com">contact@drma-tech.com</a>.</p>
         </div>
         <div class="support-footer">
             <p>Last updated: December 9, 2026</p>
-            <p>For information about the service terms, please read our <a href=@($"/{Culture}/legal/terms")>Terms of Use</a>.</p>
+            <p>For information about the service terms, please read our <a href=@($" /{Culture}/legal/terms".Trim())>Terms of Use</a>.</p>
         </div>
     }
 </div>
