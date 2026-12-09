@@ -201,6 +201,8 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repoMa
             }
 
             await UserService.DeleteUser(repoMain, userId, deleteClerk: true, cancellationToken);
+            await EventService.DeleteEvents(coldRepo, userId);
+            await LoginService.DeleteLogins(coldRepo, userId);
         }
     }
 }

@@ -14,7 +14,7 @@ public class WishListFunction(CosmosMainRepository repo)
 
         var doc = await repo.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, userId), cancellationToken);
 
-        return await req.CreateResponse(doc, TtlCache.OneDay, CacheMode.Private, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.OneHour, CacheMode.Private, cancellationToken);
     }
 
     [Function("WishListAdd")]

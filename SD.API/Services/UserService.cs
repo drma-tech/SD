@@ -28,6 +28,8 @@ namespace SD.API.Services
             {
                 await DeleteClerkUser(userId);
             }
+
+            //todo: delete userjot account if exists
         }
 
         public static async Task DeleteClerkUser(string userId)

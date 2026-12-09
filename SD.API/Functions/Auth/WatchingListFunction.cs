@@ -14,7 +14,7 @@ public class WatchingListFunction(CosmosMainRepository repo)
 
         var doc = await repo.ReadItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, userId), cancellationToken);
 
-        return await req.CreateResponse(doc, TtlCache.OneDay, CacheMode.Private, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.OneHour, CacheMode.Private, cancellationToken);
     }
 
     [Function("WatchingListAdd")]

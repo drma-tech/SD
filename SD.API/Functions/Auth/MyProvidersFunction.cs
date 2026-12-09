@@ -14,7 +14,7 @@ public class MyProvidersFunction(CosmosMainRepository repo)
 
         var doc = await repo.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, userId), cancellationToken);
 
-        return await req.CreateResponse(doc, TtlCache.OneDay, CacheMode.Private, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.OneHour, CacheMode.Private, cancellationToken);
     }
 
     [Function("MyProvidersAdd")]
