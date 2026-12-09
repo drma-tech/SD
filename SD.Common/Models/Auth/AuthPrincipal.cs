@@ -11,9 +11,6 @@ public class AuthPrincipal(string? id) : MainDocument(new MainIdentity(MainType.
 
     public ISet<AuthSubscription> Subscriptions { get; set; } = new HashSet<AuthSubscription>();
 
-    //todo: remove after data transfer
-    public ISet<EventItem> Events { get; set; } = new HashSet<EventItem>();
-
     public AuthSubscription? GetActiveSubscription()
     {
         return Subscriptions.SingleOrDefault(p => p.IsActive());
