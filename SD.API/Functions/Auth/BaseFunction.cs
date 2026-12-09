@@ -12,10 +12,10 @@ public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository coldRe
          [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "base/remove/{doc}")] HttpRequestData req, string doc, CancellationToken cancellationToken)
     {
         var userId = await req.GetUserIdAsync();
-        var request = await req.GetBody<RemoveRequest>(cancellationToken);
 
         if (doc == "wishlist")
         {
+            var request = await req.GetRequest<RemoveRequest>(cancellationToken);
             var obj = await repo.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, userId), cancellationToken);
 
             obj ??= new WishList(userId);
@@ -28,6 +28,7 @@ public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository coldRe
         }
         else if (doc == "watchinglist")
         {
+            var request = await req.GetRequest<RemoveRequest>(cancellationToken);
             var obj = await repo.ReadItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, userId), cancellationToken);
 
             obj ??= new WatchingList(userId);
@@ -40,6 +41,7 @@ public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository coldRe
         }
         else if (doc == "my-providers")
         {
+            var request = await req.GetRequest<RemoveRequest>(cancellationToken);
             var obj = await repo.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, userId), cancellationToken);
 
             obj ??= new MyProviders(userId);

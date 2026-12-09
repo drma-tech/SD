@@ -1,3 +1,4 @@
+using SD.Common.Core.Requests;
 using SD.Common.Models.Auth;
 using SD.WEB.Api.Core;
 
@@ -19,12 +20,12 @@ public class PrincipalApi(IHttpClientFactory factory) : ApiCosmos<AuthPrincipal>
 
     public async Task Remove(CancellationToken cancellationToken)
     {
-        await PostAsync("base/remove/principal", null, ApiContext.Default.RemoveRequest, states: [], cancellationToken);
+        await PostAsync("base/remove/principal", cancellationToken);
     }
 
     public async Task RemoveClerk(CancellationToken cancellationToken)
     {
-        await PostAsync("base/remove/clerk", null, ApiContext.Default.RemoveRequest, states: [], cancellationToken);
+        await PostAsync("base/remove/clerk", cancellationToken);
     }
 
     public async Task<AuthPrincipal?> StripeCustomer(CancellationToken cancellationToken)

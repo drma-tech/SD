@@ -26,10 +26,10 @@ public static class HttpRequestDataExtensions
         return await JsonSerializer.DeserializeAsync<T>(req.Body, cancellationToken: cancellationToken) ?? throw new NotificationException("The request body is missing.");
     }
 
-    public static async Task<T> GetRequest<T>(this HttpRequestData req, CancellationToken cancellationToken) where T : RequestBase
+    public static async Task<T?> GetRequest<T>(this HttpRequestData req, CancellationToken cancellationToken) where T : RequestBase
     {
         req.Body.Position = 0; //in case of a previous read
-        return await JsonSerializer.DeserializeAsync<T>(req.Body, cancellationToken: cancellationToken) ?? throw new NotificationException("The request body is missing.");
+        return await JsonSerializer.DeserializeAsync<T>(req.Body, cancellationToken: cancellationToken);
     }
 
     public static async Task<HttpResponseData> CreateResponse<T>(this HttpRequestData req, T? doc, TtlCache? maxAge, CacheMode mode, CancellationToken cancellationToken) where T : class
