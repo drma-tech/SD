@@ -720,9 +720,9 @@
         </div>
         <div class="support-section">
             <h2>1. Information We Collect</h2>
-            <p><b>Account information.</b> When you create or use an account, we collect information such as your email address, display name, and account identifier. Account authentication is provided by Clerk.</p>
+            <p><b>Account information.</b> Account authentication is provided by Clerk, which manages your authentication credentials and account profile. Streaming Discovery uses your Clerk account identifier to associate your account with information stored in our application database. We do not store your email address in our first-party application database. When a feature requires it, our backend may obtain your email address from the authenticated Clerk token and provide it to a service provider where necessary for that feature, such as payment or communication services.</p>
             <p><b>Your preferences and activity.</b> When you use account features, we process information about your selected streaming services and regions, titles added to your wishlist, movies and shows you mark as watched, watched episodes, and preferences such as language, region, and display settings.</p>
-            <p><b>Device and usage information.</b> When you use Streaming Discovery, we and our service providers may collect information such as your IP address, approximate country or region, browser and device type, operating system, application version, pages viewed, interactions with the service, and diagnostic information. This information helps us operate, protect, and improve the service.</p>
+            <p><b>Device and usage information.</b> When you use Streaming Discovery, we and our service providers may process information such as your IP address, approximate country or region, browser and device type, operating system, application version, pages viewed, interactions with the service, and diagnostic information. IP addresses and related access or activity records may be used for security, fraud prevention, troubleshooting, and service reliability. This information helps us operate, protect, and improve the service.</p>
             <p><b>Communications and feedback.</b> If you contact us, submit feedback, or suggest a feature, we process the information and message you provide so we can respond and improve the service.</p>
             <p><b>Subscription information.</b> If you subscribe, we process information needed to manage your subscription, such as the payment provider, plan, subscription status, and transaction references. Payment providers collect and process payment details as described in their own privacy policies.</p>
             <p>You can use some discovery features without an account. Features that save preferences or viewing activity require you to sign in.</p>
@@ -763,7 +763,7 @@
                 <li><b>Google Analytics</b> helps us understand general usage of the service, such as which pages and features are used.</li>
                 <li><b>Microsoft Clarity</b> helps us understand how visitors interact with the service, including navigation and on-page interactions.</li>
                 <li><b>Sentry</b> helps us identify errors and diagnose technical problems.</li>
-                <li><b>UserJot</b> allows users to submit feedback and feature requests. When you submit feedback while signed in, information associated with your account may be shared so the feedback can be handled in context.</li>
+                <li><b>UserJot</b> allows users to submit feedback and feature requests. When you submit feedback while signed in, information associated with your account, which may include your email address and account identifier, may be shared with UserJot so the feedback can be handled in context and we can respond to you.</li>
                 <li><b>Google AdSense</b> displays advertisements. Google and its advertising partners may use cookies or similar technologies and process device, browser, and advertising-related information to deliver, measure, and protect advertisements. The type of advertising shown may depend on your location, applicable law, and available advertising settings.</li>
             </ul>
         </div>
@@ -791,15 +791,15 @@
         <div class="support-section">
             <h2>8. Payments and Subscriptions</h2>
             <p>Subscription and payment options may vary depending on your device, platform, region, and current availability. Where offered, payments may be handled by Stripe, Apple, Google Play, Microsoft Store, or Paddle. The relevant provider will explain what information it collects to process your payment.</p>
-            <p>We receive and retain subscription-related information needed to provide your plan, such as the payment provider, subscription status, plan details, and transaction references. We do not receive your full payment card details when those details are entered directly with the payment provider.</p>
+            <p>We receive and retain subscription-related information needed to provide and manage your plan, such as the payment provider, subscription status, plan details, transaction identifiers, and, where required for subscription verification, receipt data provided by the relevant platform. For example, Apple receipt data may be stored with the associated subscription record so that we can verify and manage the subscription. We do not receive your full payment card details when those details are entered directly with the payment provider.</p>
             <p>Account deletion and subscription cancellation are separate processes. You may request account deletion even if you have an active subscription. Deleting your account does not cancel the subscription or stop future charges, so you must cancel it directly with the payment provider or platform through which you purchased it. We retain only subscription records necessary to comply with legal obligations, resolve disputes, prevent fraud, or evidence transactions, for the applicable retention period.</p>
         </div>
         <div class="support-section">
             <h2>9. Data Retention and Account Deletion</h2>
             <p>We keep personal information for as long as necessary to provide the service, maintain your account and saved content, meet legal obligations, resolve disputes, and protect the service.</p>
             <p>You can request account deletion through the Help Center or the contact channel listed in this Policy. An active subscription does not prevent us from receiving or processing your deletion request. Deleting your account does not cancel the subscription or stop future charges, which must be cancelled separately with the relevant payment provider or purchase platform.</p>
-            <p>After verifying the request, we will delete or anonymize personal information that does not need to be retained. We may retain, for the legally applicable period and with restricted access, only information strictly necessary to comply with legal or regulatory obligations, establish or exercise legal claims, prevent fraud, or protect the service. Backup copies will be deleted according to their overwrite cycle and will not be restored for other purposes. Information independently held by third parties remains subject to their own policies and obligations.</p>
-            @* TODO: Define and implement retention periods by data category, including account records, access logs, diagnostics, billing records, backups, and support tickets. Ensure deletion jobs propagate to all first-party stores and document third-party deletion procedures. *@
+            <p>After verifying the request, we delete first-party account data associated with the account identifier, including saved application data and related authentication and activity records, unless specific information must be retained for a permitted legal, financial, security, or operational reason. We do not use an email address as the account identifier in our application database. Where information must be retained, we limit it to what is necessary, restrict access, and keep it only for the applicable period. Backup copies are removed according to their overwrite cycle and are not restored for other purposes. Information independently held by third-party providers is subject to their own policies and deletion procedures.</p>
+            @* TODO: Define and implement retention periods by data category, including billing records, backups, and support tickets. Document third-party deletion procedures and verify their completion where supported. *@
         </div>
         <div class="support-section">
             <h2>10. Your Privacy Rights and Choices</h2>
@@ -818,7 +818,7 @@
         </div>
         <div class="support-section">
             <h2>13. Security and International Transfers</h2>
-            <p>We use reasonable safeguards designed to protect personal information against unauthorized access, loss, misuse, or disclosure. No online service can guarantee complete security.</p>
+            <p>We use reasonable technical and organizational safeguards designed to protect personal information against unauthorized access, loss, misuse, or disclosure. Our approach includes data minimization: authentication is managed separately by Clerk, our application database uses an account identifier rather than storing email addresses, and account-associated application records are removed when an account is deleted unless a limited retention exception applies. We aim to process only the information needed for each feature and to limit access to information based on operational needs. No online service can guarantee complete security.</p>
             <p>DRMA Tech is established in Estonia and uses service providers that may process information in Brazil, the European Economic Area, the United States, and other countries, depending on the infrastructure and providers actually used. International transfers will take place only where supported by a valid legal basis and transfer mechanism under applicable law, such as an adequacy decision, standard contractual clauses approved by the ANPD, or another legally permitted mechanism. Where applicable, you may request information about destination countries, recipients, purposes, and safeguards.</p>
             @* TODO: Inventory actual hosting, authentication, analytics, advertising, email, payment, and support data locations and subprocessors. Verify the applicable LGPD/GDPR transfer mechanism and execute required contractual clauses before transfers. Publish exact destination countries, recipient identities, purposes, safeguards, and controller contact details. *@
         </div>
@@ -833,7 +833,7 @@
             <p>DRMA Tech (Delivering Reliable Modern Apps Tech OÜ) operates Streaming Discovery. For general company inquiries, contact <a href="mailto:contact@drma-tech.com">contact@drma-tech.com</a>.</p>
         </div>
         <div class="support-footer">
-            <p>Last updated: November 6, 2026</p>
+            <p>Last updated: December 9, 2026</p>
             <p>For information about the service terms, please read our <a href=@($"/{Culture}/legal/terms")>Terms of Use</a>.</p>
         </div>
     }
