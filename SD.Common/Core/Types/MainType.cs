@@ -6,6 +6,7 @@
         MyProvider = 3,
         WishList = 4,
         WatchingList = 9,
+        //todo: remove after data transfer
         Login = 10,
     }
 }

@@ -12,7 +12,7 @@ using System.Text.Json;
 
 namespace SD.API.Functions.Auth;
 
-public class PaymentFunction(CosmosMainRepository repo, IHttpClientFactory factory, IHostEnvironment hostEnvironment)
+public class PaymentFunction(CosmosMainRepository repo, CosmosColdRepository coldRepo, IHttpClientFactory factory, IHostEnvironment hostEnvironment)
 {
     private const string APP_CODE = "sd";
     private const string APP = "app";
@@ -69,7 +69,7 @@ public class PaymentFunction(CosmosMainRepository repo, IHttpClientFactory facto
             client.AddSubscription(sub);
 
             //https://developer.apple.com/documentation/appstorereceipts/status
-            client.Events.Add(new EventItem("Apple", string.Create(CultureInfo.InvariantCulture, $"Subscription created with status = {result.status} and id = {purchase.original_transaction_id}"), ip));
+            await EventService.AddEvent(coldRepo, userId, "Apple", string.Create(CultureInfo.InvariantCulture, $"Subscription created with status = {result.status} and id = {purchase.original_transaction_id}"), ip, cancellationToken);
         }
         finally
         {
@@ -117,7 +117,7 @@ public class PaymentFunction(CosmosMainRepository repo, IHttpClientFactory facto
         principal.StripeCustomerId = customer.Id;
 
         var ip = req.GetUserIP(includePort: true);
-        principal.Events.Add(new EventItem("Stripe", $"User registered with id:{customer.Id}", ip));
+        await EventService.AddEvent(coldRepo, userId, "Stripe", $"User registered with id:{customer.Id}", ip, cancellationToken);
 
         return await repo.UpsertItemAsync(principal);
     }
@@ -177,7 +177,7 @@ public class PaymentFunction(CosmosMainRepository repo, IHttpClientFactory facto
 
         principal.AddSubscription(sub);
 
-        principal.Events.Add(new EventItem("Stripe", $"Session created with cycle = {cycle} and SessionId = {session.Id}", ip));
+        await EventService.AddEvent(coldRepo, userId, "Stripe", $"Session created with cycle = {cycle} and SessionId = {session.Id}", ip, cancellationToken);
 
         await repo.UpsertItemAsync(principal);
 
@@ -188,7 +188,7 @@ public class PaymentFunction(CosmosMainRepository repo, IHttpClientFactory facto
     public async Task<string> StripeGePortalLink(
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "stripe/portal-link")] HttpRequestData req, CancellationToken cancellationToken)
     {
-        var url = req.GetQueryParameter("url");
+        var url = req.GetQueryParameter("url", required: false);
 
         var userId = await req.GetUserIdAsync();
         var principal = await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("principal null");

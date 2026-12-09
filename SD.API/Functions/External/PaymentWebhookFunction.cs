@@ -10,7 +10,7 @@ using System.Net.Http.Json;
 
 namespace SD.API.Functions.External;
 
-public class PaymentWebhookFunction(CosmosMainRepository repo, IHostEnvironment hostEnvironment)
+public class PaymentWebhookFunction(CosmosMainRepository repo, CosmosColdRepository coldRepo, IHostEnvironment hostEnvironment)
 {
     private const string APP_CODE = "sd";
     private const string APP = "app";
@@ -58,7 +58,7 @@ public class PaymentWebhookFunction(CosmosMainRepository repo, IHostEnvironment 
         client.UpdateSubscription(sub);
 
         var ip = req.GetUserIP(includePort: true);
-        client.Events.Add(new EventItem("Apple (Webhooks)", $"SubscriptionId = {originalTransactionId}, Cycle = {sub.Cycle}, Type = {notification.NotificationType}, Subtype = {notification.Subtype}, expiresDate = {sub.ExpiresDate}", ip));
+        await EventService.AddEvent(coldRepo, client.UserId ?? throw new InvestigationException("Apple subscription user id is missing"), "Apple (Webhooks)", $"SubscriptionId = {originalTransactionId}, Cycle = {sub.Cycle}, Type = {notification.NotificationType}, Subtype = {notification.Subtype}, expiresDate = {sub.ExpiresDate}", ip, cancellationToken);
 
         await repo.UpsertItemAsync(client);
         await SyncClerkAccountDeletionAsync(client.UserId ?? throw new InvestigationException("Apple subscription user id is missing"), client.GetActiveSubscription() is not null);
@@ -122,7 +122,7 @@ public class PaymentWebhookFunction(CosmosMainRepository repo, IHostEnvironment 
 
         var ip = req.GetUserIP(includePort: true);
         var type = stripeEvent.Type.Split(".")[2];
-        principal.Events.Add(new EventItem("Stripe (Webhooks)", $"Type = {type}, Status = {obj.Status}, Cycle = {sub.Cycle} for SubscriptionId = {obj.Id}", ip));
+        await EventService.AddEvent(coldRepo, userId, "Stripe (Webhooks)", $"Type = {type}, Status = {obj.Status}, Cycle = {sub.Cycle} for SubscriptionId = {obj.Id}", ip, cancellationToken);
 
         await repo.UpsertItemAsync(principal);
         await SyncClerkAccountDeletionAsync(userId, principal.GetActiveSubscription() is not null);
@@ -176,6 +176,7 @@ public class PaymentWebhookFunction(CosmosMainRepository repo, IHostEnvironment 
             requestBody: new UpdateUserRequestBody
             {
                 DeleteSelfEnabled = !isPremium,
-            });
+            }
+        );
     }
 }

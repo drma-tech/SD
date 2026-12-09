@@ -7,11 +7,18 @@ using System.Linq.Expressions;
 
 namespace SD.API.Repository;
 
-public class CosmosJobRepository(CosmosClient client, ILogger<CosmosJobRepository> logger)
-     : BaseRepository<CosmosJobRepository, JobDocument, JobIdentity>(client, logger, "job")
+/// <summary>
+/// high writing / low reading (by ID)
+/// 
+/// "includedPaths": [ { "path": "/type/?" } ]
+/// </summary>
+/// <param name="client"></param>
+/// <param name="logger"></param>
+public class CosmosColdRepository(CosmosClient client, ILogger<CosmosColdRepository> logger)
+     : BaseRepository<CosmosColdRepository, ColdDocument, ColdIdentity>(client, logger, "cold")
 {
-    public async Task<IReadOnlyCollection<T>> Query<T>(JobType type, Expression<Func<T, bool>>? predicate, Func<IQueryable<T>, IQueryable<T>>? transform, CancellationToken cancellationToken)
-        where T : JobDocument
+    public async Task<IReadOnlyCollection<T>> Query<T>(ColdType type, Expression<Func<T, bool>>? predicate, Func<IQueryable<T>, IQueryable<T>>? transform, CancellationToken cancellationToken)
+        where T : ColdDocument
     {
         try
         {

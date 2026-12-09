@@ -1,7 +1,6 @@
 using Microsoft.Azure.Cosmos.Linq;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using SD.API.Functions.Auth;
 using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 using SD.Common.Models.List.Tmdb;
@@ -9,7 +8,7 @@ using System.Globalization;
 
 namespace SD.API.Functions.External;
 
-public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
+public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repoMain, CosmosColdRepository coldRepo)
 {
     [Function("ClearExpectedMovies")]
     public async Task ClearExpectedMovies([HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "job/clear-expected-movies")] HttpRequestData req, CancellationToken cancellationToken)
@@ -50,7 +49,7 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
     [Function("ProcessFollowingUpdates")]
     public async Task ProcessFollowingUpdates([HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "job/process-following-updates")] HttpRequestData req, CancellationToken cancellationToken)
     {
-        var docs = await repo.Query<WatchingList>(MainType.WatchingList,
+        var docs = await repoMain.Query<WatchingList>(MainType.WatchingList,
             x => !x.SyncDate.IsDefined() || x.SyncDate == null || x.SyncDate < DateTime.UtcNow.AddDays(-14),
             x => x.Take(100),
             cancellationToken: cancellationToken);
@@ -63,7 +62,7 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
             { "append_to_response", "videos" },
         };
 
-        var users = await PrincipalHelper.ListClerkUsers([.. docs.Select(d => d.Identity.RawId!)]);
+        var users = await UserService.ListClerkUsers([.. docs.Select(d => d.Identity.RawId!)]);
 
         foreach (var doc in docs)
         {
@@ -134,12 +133,12 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
     {
         if (doc.Movies.Empty() && doc.Shows.Empty()) //if empty, delete the document
         {
-            await repo.DeleteItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, doc.Identity.RawId));
+            await repoMain.DeleteItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, doc.Identity.RawId));
         }
         else
         {
             doc.SyncDate = DateTime.UtcNow;
-            await repo.UpsertItemAsync(doc);
+            await repoMain.UpsertItemAsync(doc);
 
             if (newMovies.Count != 0 || newSeasons.Count != 0)
             {
@@ -157,21 +156,21 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
     [Function("NotifyInactiveUsers")]
     public async Task NotifyInactiveUsers([HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "job/notify-inactive-users")] HttpRequestData req, CancellationToken cancellationToken)
     {
-        var docs = await repo.Query<AuthLogin>(MainType.Login,
+        var docs = await coldRepo.Query<AuthLogin>(ColdType.Login,
             p => (!p.Notified.IsDefined() || !p.Notified) && (!p.Accesses.IsDefined() || !p.Accesses.Any() || p.Accesses.Max(a => a.Date) < DateTimeOffset.UtcNow.AddMonths(-3)),
             p => p.Take(100), cancellationToken);
 
-        var users = await PrincipalHelper.ListClerkUsers([.. docs.Select(d => d.Identity.RawId!)]);
+        var users = await UserService.ListClerkUsers([.. docs.Select(d => d.Identity.RawId!)]);
 
         foreach (var doc in docs)
         {
             var userId = doc.Identity.RawId;
-            var principal = await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("AuthPrincipal null");
+            var principal = await repoMain.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("AuthPrincipal null");
 
             if (principal.GetActiveSubscription() != null) continue; //ignore premium users
 
             doc.Notified = true;
-            await repo.UpsertItemAsync(doc);
+            await coldRepo.UpsertItemAsync(doc);
 
             var user = users.UserList!.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.OrdinalIgnoreCase)) ?? throw new InvestigationException("Clerk user not found");
 
@@ -186,14 +185,14 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
     [Function("DeleteInactiveUsers")]
     public async Task DeleteInactiveUsers([HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "job/delete-inactive-users")] HttpRequestData req, CancellationToken cancellationToken)
     {
-        var docs = await repo.Query<AuthLogin>(MainType.Login,
+        var docs = await coldRepo.Query<AuthLogin>(ColdType.Login,
             p => !p.Accesses.IsDefined() || !p.Accesses.Any() || p.Accesses.Max(a => a.Date) < DateTimeOffset.UtcNow.AddMonths(-6),
             p => p.Take(100), cancellationToken);
 
         foreach (var doc in docs)
         {
             var userId = doc.Identity.RawId;
-            var principal = await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("AuthPrincipal null");
+            var principal = await repoMain.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken) ?? throw new InvestigationException("AuthPrincipal null");
 
             if (principal.GetActiveSubscription() != null) continue; //ignore premium users
             if (!doc.Notified)
@@ -201,7 +200,7 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repo)
                 throw new InvestigationException($"User {userId} has not been notified before deletion.");
             }
 
-            await PrincipalHelper.DeleteUser(repo, userId, deleteClerk: true, cancellationToken);
+            await UserService.DeleteUser(repoMain, userId, deleteClerk: true, cancellationToken);
         }
     }
 }

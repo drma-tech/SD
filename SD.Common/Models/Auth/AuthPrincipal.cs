@@ -10,6 +10,8 @@ public class AuthPrincipal(string? id) : MainDocument(new MainIdentity(MainType.
     public string? StripeCustomerId { get; set; }
 
     public ISet<AuthSubscription> Subscriptions { get; set; } = new HashSet<AuthSubscription>();
+
+    //todo: remove after data transfer
     public ISet<EventItem> Events { get; set; } = new HashSet<EventItem>();
 
     public AuthSubscription? GetActiveSubscription()
@@ -90,14 +92,4 @@ public class AuthSubscription : EqualityBase<AuthSubscription>
     }
 
     protected override object?[] EqualityValues => [SubscriptionId, SessionId];
-}
-
-public class EventItem(string? origin, string? description, string? ip) : EqualityBase<EventItem>
-{
-    public string? Origin { get; set; } = origin;
-    public DateTimeOffset Date { get; set; } = DateTimeOffset.UtcNow;
-    public string? Description { get; set; } = description;
-    public string? Ip { get; set; } = ip;
-
-    protected override object?[] EqualityValues => [Origin, Date];
 }

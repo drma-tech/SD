@@ -19,9 +19,9 @@ namespace SD.WEB.Modules.Auth
                     {
                         //wait the user answer the terms of use (call CreateAccount)
                     }
-                    else //just do login
+                    else //just do login (not a regular flow)
                     {
-                        await RegisterLogin(firstAccess: false);
+                        await RegisterLogin(registerLogin: true);
                     }
                 }
                 else
@@ -44,17 +44,16 @@ namespace SD.WEB.Modules.Auth
 
                 AppStateStatic.Principal = new AuthPrincipal(AppStateStatic.UserId);
 
-                if (_terms1)
-                {
-                    AppStateStatic.Principal.Events.Add(new EventItem(AppInfo.Title, "Terms of use accepted.", ip: null));
-                }
-
                 var platform = await AppStateStatic.GetPlatform(JsRuntime, Cts.Token);
                 var country = await AppStateStatic.GetCountry(IpInfoApi, JsRuntime, Cts.Token);
 
                 AppStateStatic.Principal = await PrincipalApi.Add(AppStateStatic.Principal, platform, country, Cts.Token) ?? throw new InvalidOperationException("Failed to create principal.");
 
-                await RegisterLogin(firstAccess: true);
+                //principal add already register login (so ignore RegisterLogin on MainLayout)
+                var now = DateTimeOffset.UtcNow;
+                AppStateStatic.LastAccess = now;
+
+                await RegisterLogin(registerLogin: false);
             }
             catch (Exception ex)
             {
@@ -62,9 +61,9 @@ namespace SD.WEB.Modules.Auth
             }
         }
 
-        private async Task RegisterLogin(bool firstAccess)
+        private async Task RegisterLogin(bool registerLogin)
         {
-            if (!firstAccess)
+            if (registerLogin)
             {
                 var platform = await AppStateStatic.GetPlatform(JsRuntime, Cts.Token);
                 var country = await AppStateStatic.GetCountry(IpInfoApi, JsRuntime, Cts.Token);

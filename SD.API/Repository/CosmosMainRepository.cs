@@ -7,6 +7,13 @@ using System.Linq.Expressions;
 
 namespace SD.API.Repository;
 
+/// <summary>
+/// mixed read/write (by ID)
+/// 
+/// "includedPaths": [ { "path": "/type/?" } ]
+/// </summary>
+/// <param name="client"></param>
+/// <param name="logger"></param>
 public class CosmosMainRepository(CosmosClient client, ILogger<CosmosMainRepository> logger)
     : BaseRepository<CosmosMainRepository, MainDocument, MainIdentity>(client, logger, "main")
 {

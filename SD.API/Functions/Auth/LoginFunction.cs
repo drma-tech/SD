@@ -5,7 +5,7 @@ using SD.Common.Models.Auth;
 
 namespace SD.API.Functions.Auth;
 
-public class LoginFunction(CosmosMainRepository repo)
+public class LoginFunction(CosmosColdRepository repo)
 {
     [Function("LoginGet")]
     public async Task<AuthLogin?> LoginGet(
@@ -13,7 +13,7 @@ public class LoginFunction(CosmosMainRepository repo)
     {
         var userId = await req.GetUserIdAsync();
 
-        return await repo.ReadItemAsync<AuthLogin>(new MainIdentity(MainType.Login, userId), cancellationToken);
+        return await repo.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, userId), cancellationToken);
     }
 
     [Function("LoginAdd")]
@@ -24,37 +24,7 @@ public class LoginFunction(CosmosMainRepository repo)
         var country = req.GetQueryParameter("country", required: false) ?? "error";
         var ip = req.GetUserIP(includePort: true);
         var userId = await req.GetUserIdAsync();
-        var login = await repo.ReadItemAsync<AuthLogin>(new MainIdentity(MainType.Login, userId), cancellationToken);
-        var now = DateTimeOffset.UtcNow;
 
-        if (login == null)
-        {
-            var newLogin = new AuthLogin(userId)
-            {
-                UserId = userId,
-                Accesses = new HashSet<Access> { new() { Date = now, Platform = platform, Ip = ip, Country = country } },
-            };
-
-            await repo.CreateItemAsync(newLogin);
-        }
-        else
-        {
-            var minInterval = TimeSpan.FromHours(1);
-            var lastAccess = login.Accesses.OrderByDescending(a => a.Date).FirstOrDefault();
-
-            if (lastAccess != null && now - lastAccess.Date < minInterval)
-            {
-                return;
-            }
-
-            var cutoff = DateTimeOffset.UtcNow.AddMonths(-6); //Keep access history for the last 6 months only.
-
-            login.Accesses = new HashSet<Access>([.. login.Accesses
-                .Where(a => a.Date >= cutoff)
-                .Union([new Access { Date = now, Platform = platform, Ip = ip, Country = country }])
-                .Take(100)]);
-
-            await repo.UpsertItemAsync(login);
-        }
+        await LoginService.AddLogin(repo, userId, platform, country, ip, cancellationToken);
     }
 }

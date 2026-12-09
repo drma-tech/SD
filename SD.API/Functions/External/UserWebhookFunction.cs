@@ -1,7 +1,6 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using SD.API.Core.Models;
-using SD.API.Functions.Auth;
 using Svix.Exceptions;
 using System.Net;
 using System.Security.Cryptography;
@@ -10,7 +9,7 @@ using System.Text.Json;
 
 namespace SD.API.Functions.External;
 
-public class UserWebhookFunction(CosmosMainRepository repo)
+public class UserWebhookFunction(CosmosMainRepository repoMain)
 {
     [Function("PostClerkWebhook")]
     public async Task<HttpResponseData> PostClerkWebhook(
@@ -44,7 +43,7 @@ public class UserWebhookFunction(CosmosMainRepository repo)
 
         if (string.Equals(obj?.type, "user.deleted", StringComparison.OrdinalIgnoreCase) && obj?.data?.deleted == true)
         {
-            await PrincipalHelper.DeleteUser(repo, obj.data.id, deleteClerk: false, cancellationToken);
+            await UserService.DeleteUser(repoMain, obj.data.id, deleteClerk: false, cancellationToken);
         }
 
         return await req.CreateResponse(HttpStatusCode.OK, "webhook received", cancellationToken);
