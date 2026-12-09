@@ -101,24 +101,4 @@ public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository c
 
         return principal;
     }
-
-    [Function("PrincipalRemove")]
-    public async Task PrincipalRemove(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Delete, Route = "principal/remove")] HttpRequestData req, CancellationToken cancellationToken)
-    {
-        var userId = await req.GetUserIdAsync();
-
-        await UserService.DeleteUser(repo, userId, deleteClerk: true, cancellationToken);
-        await EventService.DeleteEvents(coldRepo, userId);
-        await LoginService.DeleteLogins(coldRepo, userId);
-    }
-
-    [Function("PrincipalRemoveClerk")]
-    public async Task PrincipalRemoveClerk(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Delete, Route = "principal/remove/clerk")] HttpRequestData req)
-    {
-        var userId = await req.GetUserIdAsync();
-
-        await UserService.DeleteClerkUser(userId);
-    }
 }

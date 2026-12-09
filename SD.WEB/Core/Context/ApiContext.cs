@@ -1,3 +1,4 @@
+using SD.Common.Core.Requests;
 using SD.Common.Models.Auth;
 using SD.Common.Models.Franchise;
 using SD.Common.Models.List;
@@ -26,6 +27,7 @@ namespace SD.WEB.Core.Context
     [JsonSerializable(typeof(FranchiseCache))]
     [JsonSerializable(typeof(MostPopularDataCache))]
     [JsonSerializable(typeof(CustomList))]
+    [JsonSerializable(typeof(RemoveRequest))]
     internal sealed partial class ApiContext : JsonSerializerContext
     {
     }

@@ -108,7 +108,7 @@ namespace SD.WEB.Modules.Platform
 
                 MyProviders ??= new MyProviders(AppStateStatic.UserId);
 
-                MyProviders = await MyProvidersApi.Remove(MyProviders.Items.First(f => string.Equals(f.id, provider?.id, StringComparison.OrdinalIgnoreCase)), states: [], ApiContext.Default.MyProvidersItem, Cts.Token);
+                MyProviders = await MyProvidersApi.Remove(provider?.id, states: [], Cts.Token);
 
                 await ShowSuccess(Translations.Notification.PlatformRemoved);
             }

@@ -1,4 +1,5 @@
-﻿using SD.WEB.Api.Core;
+﻿using SD.Common.Core.Requests;
+using SD.WEB.Api.Core;
 
 namespace SD.WEB.Api.Modules.Cosmos.Authenticated;
 
@@ -30,6 +31,8 @@ public class WishListApi(IHttpClientFactory factory) : ApiCosmos<WishList>(facto
         }
         ArgumentNullException.ThrowIfNull(id);
 
-        return await PostAsync($"wishlist/remove/{mediaType}/{id}", null, ApiContext.Default.WishList, states: [], cancellationToken);
+        var request = new RemoveRequest() { Param1 = mediaType.ToString()!, Param2 = id };
+
+        return await PostAsync($"base/remove/wishlist", request, ApiContext.Default.RemoveRequest, states: [], cancellationToken);
     }
 }

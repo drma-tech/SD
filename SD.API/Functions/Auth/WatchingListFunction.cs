@@ -33,20 +33,4 @@ public class WatchingListFunction(CosmosMainRepository repo)
 
         return await repo.UpsertItemAsync(obj);
     }
-
-    [Function("WatchingListRemove")]
-    public async Task<WatchingList?> WatchingListRemove(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "watchinglist/remove/{MediaType}/{CollectionId}/{TmdbId}")] HttpRequestData req,
-        string mediaType, string collectionId, string tmdbId, CancellationToken cancellationToken)
-    {
-        var userId = await req.GetUserIdAsync();
-
-        var obj = await repo.ReadItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, userId), cancellationToken);
-
-        obj ??= new WatchingList(userId);
-
-        obj.RemoveItem(mediaType.ParseToEnum<MediaType>(), collectionId, string.Equals(tmdbId, "null", StringComparison.OrdinalIgnoreCase) ? null : tmdbId);
-
-        return await repo.UpsertItemAsync(obj);
-    }
 }

@@ -41,20 +41,4 @@ public class MyProvidersFunction(CosmosMainRepository repo)
         await req.ValidateUser(body.Id, cancellationToken);
         return await repo.UpsertItemAsync(body);
     }
-
-    [Function("MyProvidersRemove")]
-    public async Task<MyProviders?> MyProvidersRemove(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "my-providers/remove")] HttpRequestData req, CancellationToken cancellationToken)
-    {
-        var userId = await req.GetUserIdAsync();
-
-        var obj = await repo.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, userId), cancellationToken);
-
-        obj ??= new MyProviders(userId);
-
-        var item = await req.GetBody<MyProvidersItem>(cancellationToken);
-        obj.RemoveItem(item);
-
-        return await repo.UpsertItemAsync(obj);
-    }
 }

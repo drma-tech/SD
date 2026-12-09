@@ -115,7 +115,7 @@
         {
             MyProviders ??= new MyProviders(AppStateStatic.UserId);
 
-            MyProviders = await MyProvidersApi.Remove(MyProviders.Items.First(f => f.id == ProviderId), states: [], ApiContext.Default.MyProvidersItem, Cts.Token);
+            MyProviders = await MyProvidersApi.Remove(ProviderId, states: [], Cts.Token);
 
             await ShowSuccess(Translations.Notification.OperationCompleted);
         }

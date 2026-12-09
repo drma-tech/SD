@@ -32,19 +32,4 @@ public class WishListFunction(CosmosMainRepository repo)
 
         return await repo.UpsertItemAsync(obj);
     }
-
-    [Function("WishListRemove")]
-    public async Task<WishList?> WishListRemove(
-        [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "wishlist/remove/{type}/{id}")] HttpRequestData req, string type, string id, CancellationToken cancellationToken)
-    {
-        var userId = await req.GetUserIdAsync();
-
-        var obj = await repo.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, userId), cancellationToken);
-
-        obj ??= new WishList(userId);
-
-        obj.RemoveItem(type.ParseToEnum<MediaType>(), id);
-
-        return await repo.UpsertItemAsync(obj);
-    }
 }

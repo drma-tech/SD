@@ -1,4 +1,5 @@
-﻿using SD.WEB.Api.Core;
+﻿using SD.Common.Core.Requests;
+using SD.WEB.Api.Core;
 using System.Text.Json.Serialization.Metadata;
 
 namespace SD.WEB.Api.Modules.Cosmos.Authenticated;
@@ -26,10 +27,12 @@ public class MyProvidersApi(IHttpClientFactory factory) : ApiCosmos<MyProviders>
         return await PostAsync("my-providers/update", obj, states, cancellationToken);
     }
 
-    public async Task<MyProviders?> Remove(MyProvidersItem? item, RenderControlState<MyProviders?>[] states, JsonTypeInfo<MyProvidersItem?> requestTypeInfo, CancellationToken cancellationToken)
+    public async Task<MyProviders?> Remove(string? id, RenderControlState<MyProviders?>[] states, CancellationToken cancellationToken)
     {
-        ArgumentNullException.ThrowIfNull(item);
+        ArgumentNullException.ThrowIfNull(id);
 
-        return await PostAsync("my-providers/remove", item, requestTypeInfo, states, cancellationToken);
+        var request = new RemoveRequest() { Param1 = id };
+
+        return await PostAsync($"base/remove/my-providers", request, ApiContext.Default.RemoveRequest, states: states, cancellationToken);
     }
 }

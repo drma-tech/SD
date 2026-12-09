@@ -1,4 +1,5 @@
-﻿using SD.WEB.Api.Core;
+﻿using SD.Common.Core.Requests;
+using SD.WEB.Api.Core;
 
 namespace SD.WEB.Api.Modules.Cosmos.Authenticated;
 
@@ -31,6 +32,8 @@ public class WatchingListApi(IHttpClientFactory factory) : ApiCosmos<WatchingLis
 
         ArgumentNullException.ThrowIfNull(collectionId);
 
-        return await PostAsync($"watchinglist/remove/{mediaType}/{collectionId}/{tmdbId}", null, ApiContext.Default.WatchingList, states: [], cancellationToken);
+        var request = new RemoveRequest() { Param1 = mediaType.ToString()!, Param2 = collectionId, Param3 = tmdbId };
+
+        return await PostAsync($"base/remove/watchinglist", request, ApiContext.Default.RemoveRequest, states: [], cancellationToken);
     }
 }

@@ -11,9 +11,9 @@ public class MyProviders(string? id) : MainDocument(new MainIdentity(MainType.My
         foreach (var item in items) Items.Add(item);
     }
 
-    public void RemoveItem(MyProvidersItem item)
+    public void RemoveItem(string? id)
     {
-        Items.Remove(item);
+        Items.Remove(new MyProvidersItem(){ id = id });
     }
 
     protected override object?[] EqualityValues => [Id];

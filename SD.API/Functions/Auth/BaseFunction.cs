@@ -1,0 +1,66 @@
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
+using SD.Common.Core.Requests;
+using SD.Common.Core.Types;
+
+namespace SD.API.Functions.Auth;
+
+public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository coldRepo)
+{
+    [Function("DocRemove")]
+    public async Task<HttpResponseData?> DocRemove(
+         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "base/remove/{doc}")] HttpRequestData req, string doc, CancellationToken cancellationToken)
+    {
+        var userId = await req.GetUserIdAsync();
+        var request = await req.GetBody<RemoveRequest>(cancellationToken);
+
+        if (doc == "wishlist")
+        {
+            var obj = await repo.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, userId), cancellationToken);
+
+            obj ??= new WishList(userId);
+
+            obj.RemoveItem(request.Param1.ParseToEnum<MediaType>(), request.Param2);
+
+            obj = await repo.UpsertItemAsync(obj);
+
+            return await req.CreateResponse(obj, TtlCache.OneHour, CacheMode.Private, cancellationToken);
+        }
+        else if (doc == "watchinglist")
+        {
+            var obj = await repo.ReadItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, userId), cancellationToken);
+
+            obj ??= new WatchingList(userId);
+
+            obj.RemoveItem(request.Param1.ParseToEnum<MediaType>(), request.Param2, string.Equals(request.Param3, "null", StringComparison.OrdinalIgnoreCase) ? null : request.Param3);
+
+            obj = await repo.UpsertItemAsync(obj);
+
+            return await req.CreateResponse(obj, TtlCache.OneHour, CacheMode.Private, cancellationToken);
+        }
+        else if (doc == "my-providers")
+        {
+            var obj = await repo.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, userId), cancellationToken);
+
+            obj ??= new MyProviders(userId);
+
+            obj.RemoveItem(request.Param1);
+
+            obj = await repo.UpsertItemAsync(obj);
+
+            return await req.CreateResponse(obj, TtlCache.OneHour, CacheMode.Private, cancellationToken);
+        }
+        else if (doc == "principal")
+        {
+            await UserService.DeleteUser(repo, userId, deleteClerk: true, cancellationToken);
+            await EventService.DeleteEvents(coldRepo, userId);
+            await LoginService.DeleteLogins(coldRepo, userId);
+        }
+        else if (doc == "clerk")
+        {
+            await UserService.DeleteClerkUser(userId);
+        }
+
+        return null;
+    }
+}
