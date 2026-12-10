@@ -9,7 +9,7 @@ using System.Text.Json;
 
 namespace SD.API.Functions.External;
 
-public class UserWebhookFunction(CosmosMainRepository repoMain, CosmosColdRepository coldRepo)
+public class UserWebhookFunction(CosmosMainRepository repoMain, CosmosColdRepository repoCold)
 {
     [Function("PostClerkWebhook")]
     public async Task<HttpResponseData> PostClerkWebhook(
@@ -44,8 +44,8 @@ public class UserWebhookFunction(CosmosMainRepository repoMain, CosmosColdReposi
         if (string.Equals(obj?.type, "user.deleted", StringComparison.OrdinalIgnoreCase) && obj?.data?.deleted == true)
         {
             await UserService.DeleteUser(repoMain, obj.data.id, deleteClerk: false, cancellationToken);
-            await EventService.DeleteEvents(coldRepo, obj.data.id);
-            await LoginService.DeleteLogins(coldRepo, obj.data.id);
+            await EventService.DeleteEvents(repoCold, obj.data.id);
+            await LoginService.DeleteLogins(repoCold, obj.data.id);
         }
 
         return await req.CreateResponse(HttpStatusCode.OK, "webhook received", cancellationToken);

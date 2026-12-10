@@ -23,7 +23,7 @@ public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository r
     //            Accesses = doc.Accesses,
     //        };
 
-    //        await coldRepo.CreateItemAsync(authLogin);
+    //        await repoCold.CreateItemAsync(authLogin);
     //    }
 
     //    var principals = await repo.Query<AuthPrincipal>(MainType.Principal, predicate: null, transform: null, cancellationToken);
@@ -36,7 +36,7 @@ public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository r
     //            Events = doc.Events,
     //        };
 
-    //        await coldRepo.CreateItemAsync(authEvent);
+    //        await repoCold.CreateItemAsync(authEvent);
     //    }
     //}
 
