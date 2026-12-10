@@ -593,9 +593,9 @@
         </div>
         <div class="support-section">
             <h2>1. Information We Collect</h2>
-            <p><b>Account and saved information.</b> Clerk, an account authentication and management service, manages your account sign-in. Streaming Discovery uses an account identifier provided by Clerk to associate your account with saved preferences, lists, and viewing activity. We do not store your email address in our application database. When needed for a feature, we may obtain it from your authenticated session and share it with the relevant provider.</p>
-            <p><b>Device and usage information.</b> We and our service providers may process your IP address, approximate location, device and browser details, app version, pages viewed, interactions, and diagnostic information. IP addresses and access records may be used to protect the service, prevent fraud, investigate errors, and maintain reliability.</p>
-            <p><b>Communications and subscriptions.</b> If you contact us or submit feedback, we process the information you provide so we can respond. If you subscribe, we process information needed to manage the subscription, such as the provider, plan, status, transaction identifiers, and platform receipt data where needed for verification.</p>
+            <p><b>Account and saved information.</b> Clerk manages account registration and sign-in. When you create an account, we process the information needed to manage your account and associate it with your saved preferences, lists, and viewing activity.</p>
+            <p><b>Device and usage information.</b> We and our service providers may collect information about the device and browser you use and how you interact with the service. We use this information to operate, protect, and improve Streaming Discovery.</p>
+            <p><b>Communications and subscriptions.</b> If you contact us or submit feedback, we process the information you provide so we can respond. If you subscribe, we process information needed to manage and verify your subscription.</p>
             <p>Some discovery features are available without an account. Saving preferences or viewing activity requires you to sign in.</p>
         </div>
         <div class="support-section">
@@ -618,34 +618,32 @@
             <p>Depending on the service and features you use, we may use:</p>
             <ul>
                 <li><b>Google Analytics</b> and <b>Microsoft Clarity</b> to understand how people use and interact with the service.</li>
-                <li><b>Sentry</b> to identify errors and diagnose technical issues.</li>
-                <li><b>UserJot</b> to receive feedback and feature requests. If you submit feedback while signed in, information associated with your account, which may include your email address and account identifier, may be shared so we can respond.</li>
+                <li><b>UserJot</b> to receive feedback and feature requests.</li>
                 <li><b>Google AdSense</b> to display and measure advertisements. Google and its advertising partners may process device, browser, and advertising-related information, subject to your location, applicable law, and available settings.</li>
             </ul>
         </div>
         <div class="support-section">
             <h2>6. How We Share Information</h2>
             <p>We do not sell personal information for money. We share information only as needed to operate the service, provide features you request, process payments, protect the service, or meet legal obligations.</p>
-            <p>Depending on the features you use, information may be shared with Clerk, an account authentication and management service; Microsoft Azure, a cloud hosting and infrastructure platform; Google Analytics, a usage analytics tool; Microsoft Clarity, a session and interaction analytics tool; Sentry, an error monitoring service; UserJot, a feedback platform; Google AdSense and its partners, an advertising network; Stripe, a payment processor; Apple, Google Play, and Microsoft Store, app distribution platforms that also process purchases made through them; Paddle, a payment and subscription management service; and ZeptoMail, a transactional email delivery service for service-related messages.</p>
+            <p>Depending on the features you use, information may be shared with Clerk for account services; Google Analytics and Microsoft Clarity for analytics; UserJot for feedback; Google AdSense and its partners for advertising; Stripe, Apple, Google Play, Microsoft Store, and Paddle for payments and subscriptions; and ZeptoMail for service-related emails.</p>
             <p>Some disclosures to analytics or advertising providers may count as sharing for cross-context behavioral advertising under certain privacy laws, even when no money is exchanged. See our <a href=@($" /{Culture}/legal/do-not-sell".Trim())>Do Not Sell or Share My Personal Information</a> page for applicable choices.</p>
             <p>We may also disclose information to comply with the law, respond to lawful requests, protect users, or defend our rights. If our business is involved in a merger, acquisition, or asset sale, information may be transferred as part of that transaction, subject to applicable law.</p>
         </div>
         <div class="support-section">
             <h2>7. Third-Party Content and Services</h2>
-            <p>We use TMDB (The Movie Database), a community-maintained database of movies and TV shows, and third-party APIs accessed through RapidAPI, a platform for discovering and accessing APIs from different providers, to provide movie and TV information. When you search for or view content, relevant search terms, content identifiers, language, or region may be sent to the relevant services to retrieve the information you request.</p>
+            <p>We use TMDB (The Movie Database) and other content providers to supply movie and TV information. These providers may receive information needed to retrieve the content you request.</p>
             <p>When you follow a link to another service, that provider's own terms and privacy policy apply. We do not control information that third parties collect independently.</p>
         </div>
         <div class="support-section">
             <h2>8. Payments and Subscriptions</h2>
             <p>Payment options vary by device, platform, region, and availability. Payments may be handled by Stripe, an online payment processor; Apple, Google Play, or Microsoft Store, app distribution platforms that process purchases made through their stores; or Paddle, a payment and subscription management service. These providers process payment details under their own privacy policies. We do not receive full card details when you enter them directly with the payment provider.</p>
-            <p>We retain subscription information needed to manage and verify your plan. This may include transaction identifiers and platform receipt data, such as Apple receipt data associated with a subscription.</p>
+            <p>We retain the subscription information needed to manage and verify your plan.</p>
             <p>Deleting your Streaming Discovery account does not cancel a subscription or stop future charges. You must cancel it separately through the provider or platform where you purchased it.</p>
         </div>
         <div class="support-section">
             <h2>9. Data Retention and Account Deletion</h2>
             <p>We keep information only for as long as needed to provide the service, maintain saved content, meet legal obligations, resolve disputes, and protect the service.</p>
-            <p>You can request account deletion through the Help Center or by contacting us. After verifying your request, we delete first-party account data associated with your account identifier, including saved application data and related authentication and activity records, unless specific information must be retained for legal, financial, or security reasons.</p>
-            <p>Any information we must retain is limited to what is necessary, access-restricted, and kept only for the applicable period. Backup copies are removed through their normal overwrite cycle. Information held independently by third-party providers is subject to their own policies and deletion procedures. Account deletion does not cancel an active subscription.</p>
+            <p>You can request account deletion through the Help Center or by contacting us. We delete personal information when it is no longer needed, unless we must retain it to meet legal obligations, resolve disputes, or protect the service. Information held by third-party providers is subject to their own privacy and retention policies. Account deletion does not cancel an active subscription.</p>
             @* TODO: Define and implement retention periods by data category, including billing records, backups, and support tickets. Document third-party deletion procedures and verify their completion where supported. *@
         </div>
         <div class="support-section">
@@ -663,7 +661,7 @@
         </div>
         <div class="support-section">
             <h2>13. Security and International Transfers</h2>
-            <p>Privacy is an important part of how we design Streaming Discovery. We aim to collect and retain only the information needed to provide each feature. For example, authentication is managed separately by Clerk, and our application database uses an account identifier rather than storing email addresses. This separation is intended to reduce the amount of directly identifying information in our application data and limit the impact if that data is accessed without the separate account information. The identifier can still link records to the same account, so this data is not anonymous. We use reasonable technical and organizational safeguards, but no online service can guarantee complete security.</p>
+            <p>Privacy is an important part of how we design and improve Streaming Discovery. We aim to collect and use personal information only as needed to provide our services and the features you choose to use. We take reasonable measures to protect personal information, but no online service can guarantee complete security.</p>
             <p>DRMA Tech is established in Estonia. Our service providers may process information in Brazil, the European Economic Area, the United States, and other countries. Where required, international transfers are protected by a legal transfer mechanism under applicable law.</p>
             @* TODO: Inventory actual hosting, authentication, analytics, advertising, email, payment, and support data locations and subprocessors. Verify the applicable LGPD/GDPR transfer mechanism and execute required contractual clauses before transfers. Publish exact destination countries, recipient identities, purposes, safeguards, and controller contact details. *@
         </div>
