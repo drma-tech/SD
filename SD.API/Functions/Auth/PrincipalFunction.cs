@@ -5,7 +5,7 @@ using SD.Common.Models.Auth;
 
 namespace SD.API.Functions.Auth;
 
-public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository coldRepo, IHttpClientFactory factory)
+public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository repoCold, IHttpClientFactory factory)
 {
     //[Function("TransferColdData")]
     //public async Task TransferColdData(
@@ -96,8 +96,8 @@ public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository c
         var country = req.GetQueryParameter("country", required: false);
         var ip = req.GetUserIP(includePort: false) ?? throw new InvestigationException("Failed to retrieve IP");
 
-        await LoginService.AddLogin(coldRepo, userId, platform, country, ip, cancellationToken);
-        await EventService.AddEvent(coldRepo, userId, "User Registration", "Terms of use accepted", ip, cancellationToken);
+        await LoginService.AddLogin(repoCold, userId, platform, country, ip, cancellationToken);
+        await EventService.AddEvent(repoCold, userId, "User Registration", "Terms of use accepted", ip, cancellationToken);
 
         return principal;
     }

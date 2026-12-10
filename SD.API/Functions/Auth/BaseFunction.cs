@@ -5,7 +5,7 @@ using SD.Common.Core.Types;
 
 namespace SD.API.Functions.Auth;
 
-public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository coldRepo)
+public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository repoCold)
 {
     [Function("DocRemove")]
     public async Task<HttpResponseData?> DocRemove(
@@ -13,7 +13,17 @@ public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository coldRe
     {
         var userId = await req.GetUserIdAsync();
 
-        if (doc == "wishlist")
+        if (doc == "principal")
+        {
+            await UserService.DeleteUser(repo, userId, deleteClerk: true, cancellationToken);
+            await EventService.DeleteEvents(repoCold, userId);
+            await LoginService.DeleteLogins(repoCold, userId);
+        }
+        else if (doc == "clerk")
+        {
+            await UserService.DeleteClerkUser(userId);
+        }
+        else if (doc == "wishlist")
         {
             var request = await req.GetRequest<RemoveRequest>(cancellationToken);
             var obj = await repo.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, userId), cancellationToken);
@@ -51,16 +61,6 @@ public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository coldRe
             obj = await repo.UpsertItemAsync(obj);
 
             return await req.CreateResponse(obj, TtlCache.OneHour, CacheMode.Private, cancellationToken);
-        }
-        else if (doc == "principal")
-        {
-            await UserService.DeleteUser(repo, userId, deleteClerk: true, cancellationToken);
-            await EventService.DeleteEvents(coldRepo, userId);
-            await LoginService.DeleteLogins(coldRepo, userId);
-        }
-        else if (doc == "clerk")
-        {
-            await UserService.DeleteClerkUser(userId);
         }
 
         return null;
