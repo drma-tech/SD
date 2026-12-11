@@ -27,6 +27,7 @@ namespace SD.WEB.Modules.Help
                 {
                     Principal = AppStateStatic.Principal,
                     Login = await LoginApi.Get(Cts.Token),
+                    //todo: get events
                     Providers = await MyProvidersApi.Get(states: [], Cts.Token),
                     WatchingList = await WatchingListApi.Get(states: [], Cts.Token),
                     WishList = await WishListApi.Get(states: [], Cts.Token),
@@ -45,6 +46,8 @@ namespace SD.WEB.Modules.Help
         {
             try
             {
+                //todo: change to - ask if users wants to delete anyway, even with  an active subscription, and if yes, cancel the subscription and delete the account
+                //if apple, ask the user to cancel the subscription in the apple store first, then delete the account
                 if (AppStateStatic.Principal == null) return;
 
                 if (AppStateStatic.Principal.GetActiveSubscription() != null)
