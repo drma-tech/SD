@@ -5,7 +5,7 @@ namespace SD.WEB.Core.Javascript
 {
     public abstract class JsModuleBase(IJSRuntime js, string path)
     {
-        private static readonly string[] IgnoredErrors = ["AbortError", "cancellation"];
+        private static readonly string[] IgnoredErrors = ["AbortError", "cancellation", "canceled"];
 
         private static bool ShouldIgnore(Exception ex) => IgnoredErrors.Any(error => ex.Message.Contains(error, StringComparison.OrdinalIgnoreCase));
 

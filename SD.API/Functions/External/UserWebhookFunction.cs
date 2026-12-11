@@ -75,6 +75,7 @@ public class UserWebhookFunction(CosmosMainRepository repoMain, CosmosColdReposi
             ["exp"] = now.AddMinutes(10).ToUnixTimeSeconds(),
         };
 
+        //todo: is it really necessary to include the email in the payload? see also to delete the current users
         payload["email"] = userEmail;
 
         var encodedHeader = ExtensionMethods.SimpleEncrypt(new { alg = "HS256", typ = "JWT" });

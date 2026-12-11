@@ -80,8 +80,8 @@ public class AuthSubscription : EqualityBase<AuthSubscription>
         return Provider switch
         {
             PaymentProvider.Paddle => Active,
-            PaymentProvider.Microsoft => false,
-            PaymentProvider.Google => false,
+            PaymentProvider.Microsoft => false, //not implemented yet
+            PaymentProvider.Google => false, //not implemented yet
             PaymentProvider.Apple => ExpiresDate.HasValue && ExpiresDate.Value.AddMinutes(5) > DateTimeOffset.UtcNow,
             PaymentProvider.Stripe => Active,
             _ => throw new InvestigationException("invalid provider"),
