@@ -59,7 +59,7 @@ function loadClerkScript() {
         return clerkLoadPromise;
     }
 
-    clerkLoadPromise = new Promise((resolve, reject) => {
+    const loadPromise = new Promise((resolve, reject) => {
         const isLocalhost = window.location.hostname === "localhost";
         const isDev = location.hostname.includes("develop");
 
@@ -85,6 +85,7 @@ function loadClerkScript() {
         script.onerror = (event) => {
             const error = new Error("Failed to load ClerkJS.");
             error.name = "ClerkScriptLoadError";
+
             try {
                 Sentry.withScope((scope) => {
                     scope.setContext("clerk_script_load", {
@@ -92,16 +93,26 @@ function loadClerkScript() {
                         pageOrigin: window.location.origin,
                         online: navigator.onLine,
                         publishableKeyConfigured: Boolean(publishableKey),
+                        eventType: event.type,
+                        eventIsTrusted: event.isTrusted,
+                        visibilityState: document.visibilityState,
+                        userAgent: navigator.userAgent,
                     });
                     Sentry.captureException(error);
                 });
             } catch {
-                // ignore
+                // Ignore Sentry reporting errors.
             }
+
             reject(error);
         };
 
         document.head.appendChild(script);
+    });
+
+    clerkLoadPromise = loadPromise.catch((error) => {
+        clerkLoadPromise = undefined;
+        throw error;
     });
 
     return clerkLoadPromise;
@@ -128,7 +139,7 @@ async function initAuth() {
 
     setupAuthListener(Clerk);
 
-    authReadyResolve(); // any call to ensureAuthReady will now proceed
+    authReadyResolve(); // Any call to ensureAuthReady will now proceed.
 }
 
 if (window.appConfig?.isBot === false) {
@@ -149,7 +160,7 @@ if (window.appConfig?.isBot === false) {
                     Sentry.captureException(err);
                 });
             } catch {
-                // ignore
+                // Ignore Sentry reporting errors.
             }
             authReadyResolve();
         }
@@ -185,7 +196,7 @@ async function identifyUserJot(clerkToken) {
             }
         });
     } catch (error) {
-        //ignores
+        // Ignore errors.
     }
 }
 
@@ -205,7 +216,7 @@ function setupAuthListener(clerk) {
                 try {
                     await window.uj.logout();
                 } catch (error) {
-                    //ignores
+                    // Ignore errors.
                 }
             }
         }, 5000);
