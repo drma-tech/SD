@@ -70,7 +70,7 @@ namespace SD.WEB.Translations.Module {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Translates the app interface. Partial translations may apply for some languages..
+        ///   Looks up a localized string similar to Changes the language of the app interface. Some content may not be fully translated..
         /// </summary>
         internal static string AppLanguageDesc {
             get {
@@ -97,7 +97,7 @@ namespace SD.WEB.Translations.Module {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Translates titles, descriptions, posters, and other content from movies or TV shows..
+        ///   Looks up a localized string similar to Controls the language of movie and TV show titles, descriptions, posters, and other content..
         /// </summary>
         internal static string ContentLanguageDesc {
             get {
@@ -111,6 +111,24 @@ namespace SD.WEB.Translations.Module {
         internal static string DarkMode {
             get {
                 return ResourceManager.GetString("DarkMode", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to Find answers to common questions about {0}, including accounts, lists, recommendations, subscriptions, privacy, and platform usage..
+        /// </summary>
+        internal static string FaqDescription {
+            get {
+                return ResourceManager.GetString("FaqDescription", resourceCulture);
+            }
+        }
+        
+        /// <summary>
+        ///   Looks up a localized string similar to FAQ.
+        /// </summary>
+        internal static string FaqTitle {
+            get {
+                return ResourceManager.GetString("FaqTitle", resourceCulture);
             }
         }
         
@@ -259,7 +277,7 @@ namespace SD.WEB.Translations.Module {
         }
         
         /// <summary>
-        ///   Looks up a localized string similar to Rate the app and share it with your friends!.
+        ///   Looks up a localized string similar to Leave a review and tell your friends about us!.
         /// </summary>
         internal static string WriteReviewSubtitle {
             get {
