@@ -30,6 +30,8 @@ namespace SD.API.Services
             }
 
             //todo: delete userjot account if exists
+
+            //todo: delete jobs records if exists
         }
 
         public static async Task DeleteClerkUser(string userId)
