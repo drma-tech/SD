@@ -8,19 +8,25 @@
         </TitleContent>
     </MudExpansionPanel>
     <MudExpansionPanel Text="Streaming Discovery 会收集哪些信息？" HeaderClass="mud-secondary-text">
-        根据您使用的功能，我们可能会处理您的电子邮箱地址、显示名称、账户标识符、流媒体偏好、观看活动、已保存内容、设备和使用信息，以及您提交的消息或反馈。您购买服务时，我们也可能处理订阅相关信息。详情请参阅我们的<a href=@($"/{Culture}/legal/privacy")>隐私政策</a>。
+        
+        根据您使用的功能，我们可能会处理您的电子邮件地址和账户信息，以用于注册和登录，并使用账户标识符将您的账户与已保存的偏好设置、片单和观看活动关联起来。我们还可能处理设备和使用信息、您提交的消息或反馈，以及您购买订阅时产生的相关信息。账户身份验证由 Clerk 管理，您的电子邮件地址不会存储在应用程序数据库中。详情请参阅我们的<a href=@($"/{Culture}/legal/privacy")>隐私政策</a>。
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="Streaming Discovery 会出售我的个人信息吗？" HeaderClass="mud-secondary-text">
         我们不会以金钱交换出售个人信息。但是，根据 CCPA 和 CPRA 等隐私法律，向分析或广告服务提供商披露某些信息可能被视为用于跨场景行为广告的共享。您可以在<a href=@($"/{Culture}/legal/do-not-sell")>不出售或共享我的个人信息</a>页面了解选择并提交退出请求。
     </MudExpansionPanel>
     <MudExpansionPanel Text="我的信息会与第三方共享吗？" HeaderClass="mud-secondary-text">
-        为运营、维护、保护或改进平台、处理交易或履行法律义务，我们可能在必要时与服务提供商共享信息。这些提供商可能支持身份验证、托管、分析、广告、反馈、付款和电子邮件发送。适用时，他们也须遵守各自的隐私政策。
+        
+        为了运营平台并提供相关功能，我们会在必要时与服务提供商共享信息。根据您使用的功能，这些服务提供商包括：负责账户服务的 Clerk；负责分析的 Google Analytics 和 Microsoft Clarity；负责收集反馈的 UserJot；负责广告的 Google AdSense 及其合作伙伴；负责支付和订阅的 Stripe、Apple、Google Play、Microsoft Store 和 Paddle；以及负责发送服务相关电子邮件的 ZeptoMail。在适用情况下，这些服务提供商会依据各自的隐私政策处理信息。
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="我可以下载或申请一份我的数据副本吗？" HeaderClass="mud-secondary-text">
         您可以使用帮助中心的“下载数据”功能下载部分账户信息。您也可以通过帮助中心提交隐私请求，或发送邮件至 support@streamingdiscovery.com。您可行使的权利取决于所在地和适用的隐私法律。
     </MudExpansionPanel>
     <MudExpansionPanel Text="删除账户后会发生什么？" HeaderClass="mud-secondary-text">
-        与账户关联的个人信息和已保存内容会从我们的活跃账户服务中移除，但法律、安全或运营原因要求或允许我们保留的信息除外。删除账户不会自动删除付款、分析、广告、电子邮件或其他第三方服务提供商独立持有的信息。
+        
+        当与您账户相关的个人信息不再需要时，我们会将其删除，但法律义务、争议解决或服务保护所要求保留的信息除外。支付、分析、广告、电子邮件或其他第三方服务提供商独立持有的信息，受其各自的数据保留政策约束，不会因您删除 Streaming Discovery 账户而自动删除。删除账户也不会取消有效订阅。
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="平台会使用 Cookie 和分析工具吗？" HeaderClass="mud-secondary-text">
         我们及服务提供商可能会使用 Cookie 和类似技术来支持必要功能、保存偏好、进行分析、改进服务和投放广告。您可以在浏览器设置中管理或删除 Cookie，但浏览器设置可能无法控制第三方使用的所有技术。
@@ -66,7 +72,9 @@
         创建账户需要电子邮箱地址。根据您使用平台的方式，我们还可能处理账户详情以及技术或使用信息，具体如我们的<a href=@($"/{Culture}/legal/privacy")>隐私政策</a>所述。
     </MudExpansionPanel>
     <MudExpansionPanel Text="如何删除我的账户？" HeaderClass="mud-secondary-text">
-        您可以通过帮助中心的账户或支持选项申请删除账户。如果您有有效订阅，须先通过相应的付款服务商或平台取消，然后才能完成账户删除。
+        
+        您可以通过帮助中心或发送电子邮件至 support@streamingdiscovery.com 申请删除账户。如果您有有效订阅，请先通过您购买订阅时使用的服务提供商或平台单独取消。删除账户不会取消订阅，也不会停止后续扣费。
+    
     </MudExpansionPanel>
 </MudExpansionPanels>
 
@@ -86,7 +94,9 @@
         您可以通过 Streaming Discovery，或通过您购买订阅时使用的付款服务商或平台管理或取消订阅（视情况而定）。取消通常会停止未来续订，但不会自动退还当前计费周期的费用。
     </MudExpansionPanel>
     <MudExpansionPanel Text="删除账户前需要先取消订阅吗？" HeaderClass="mud-secondary-text">
-        是的。删除账户不会自动取消由付款服务商或应用商店管理的订阅。申请删除账户前，请通过您订阅时使用的服务商取消订阅。
+        
+        根据您的设备、平台和所在地区，付款可能由 Stripe（在线支付处理服务）、Apple、Google Play 或 Microsoft Store（处理其应用商店内购买的应用分发平台），或 Paddle（支付和订阅管理服务）处理。这些服务提供商会依据各自的隐私政策处理支付信息。我们会保留管理和验证订阅计划所需的信息，但如果您直接向支付服务提供商输入银行卡信息，我们不会收到完整的银行卡信息。
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="付款如何处理？" HeaderClass="mud-secondary-text">
         根据可用情况，付款可能由 Stripe、Apple、Google Play、Microsoft Store 或 Paddle 处理。我们会保留管理计划所需的订阅信息，但如果您直接在付款服务商处输入卡片信息，我们不会收到完整的银行卡信息。付款选项因平台和地区而异。

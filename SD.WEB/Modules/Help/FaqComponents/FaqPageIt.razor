@@ -8,19 +8,25 @@
         </TitleContent>
     </MudExpansionPanel>
     <MudExpansionPanel Text="Quali informazioni raccoglie Streaming Discovery?" HeaderClass="mud-secondary-text">
-        A seconda delle funzionalità utilizzate, possiamo trattare il tuo indirizzo e-mail, il nome visualizzato, l'identificativo dell'account, le preferenze di streaming, l'attività di visualizzazione, i contenuti salvati, informazioni sul dispositivo e sull'utilizzo, nonché i messaggi o i feedback che invii. Quando effettui un acquisto, possiamo trattare anche informazioni relative all'abbonamento. Per maggiori dettagli, consulta la nostra <a href=@($"/{Culture}/legal/privacy")>Informativa sulla privacy</a>.
+        
+        A seconda delle funzionalità utilizzate, possiamo trattare il tuo indirizzo e-mail e le informazioni dell'account per la registrazione e l'accesso, nonché un identificativo dell'account per associare il tuo account alle preferenze, agli elenchi e alle attività di visualizzazione salvati. Possiamo inoltre trattare informazioni sul dispositivo e sull'utilizzo, messaggi o feedback che invii e informazioni relative all'abbonamento quando effettui un acquisto. L'autenticazione è gestita da Clerk e il tuo indirizzo e-mail non viene memorizzato nel database dell'applicazione. Per maggiori dettagli, consulta la nostra <a href=@($"/{Culture}/legal/privacy")>Informativa sulla privacy</a>.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="Streaming Discovery vende le mie informazioni personali?" HeaderClass="mud-secondary-text">
         Non vendiamo informazioni personali in cambio di denaro. Tuttavia, alcune comunicazioni a fornitori di analisi o pubblicità possono essere considerate condivisione per la pubblicità comportamentale tra contesti ai sensi di leggi come CCPA e CPRA. Puoi conoscere le tue opzioni e inviare una richiesta di opposizione nella pagina <a href=@($"/{Culture}/legal/do-not-sell")>Non vendere né condividere le mie informazioni personali</a>.
     </MudExpansionPanel>
     <MudExpansionPanel Text="Le mie informazioni vengono condivise con terze parti?" HeaderClass="mud-secondary-text">
-        Condividiamo informazioni con i fornitori di servizi quando necessario per gestire, mantenere, proteggere o migliorare la piattaforma, elaborare transazioni o adempiere agli obblighi di legge. Questi fornitori possono offrire servizi di autenticazione, hosting, analisi, pubblicità, feedback, pagamenti e invio di e-mail. Ove applicabile, il trattamento è soggetto anche alle loro informative sulla privacy.
+        
+        Condividiamo informazioni con i fornitori di servizi quando necessario per gestire la piattaforma e fornire le relative funzionalità. A seconda delle funzionalità utilizzate, questi fornitori includono Clerk per i servizi relativi all'account; Google Analytics e Microsoft Clarity per le analisi; UserJot per feedback e suggerimenti; Google AdSense e i suoi partner per la pubblicità; Stripe, Apple, Google Play, Microsoft Store e Paddle per pagamenti e abbonamenti; e ZeptoMail per le e-mail relative al servizio. Ove applicabile, questi fornitori trattano le informazioni secondo le proprie informative sulla privacy.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="Posso scaricare o richiedere una copia dei miei dati?" HeaderClass="mud-secondary-text">
         Puoi scaricare alcune informazioni dell'account tramite la funzione Scarica dati del Centro assistenza. Puoi anche inviare una richiesta relativa alla privacy tramite il Centro assistenza o scrivere a support@streamingdiscovery.com. I diritti disponibili dipendono dalla tua località e dalle leggi sulla privacy applicabili.
     </MudExpansionPanel>
     <MudExpansionPanel Text="Cosa succede quando elimino il mio account?" HeaderClass="mud-secondary-text">
-        Le informazioni personali e i contenuti salvati associati al tuo account vengono rimossi dai nostri servizi attivi, ad eccezione delle informazioni che dobbiamo o possiamo conservare per motivi legali, di sicurezza o operativi. L'eliminazione dell'account non cancella automaticamente le informazioni detenute autonomamente da fornitori di pagamenti, analisi, pubblicità, e-mail o altri servizi di terze parti.
+        
+        Eliminiamo i dati personali associati al tuo account quando non sono più necessari, fatta eccezione per le informazioni che dobbiamo conservare per adempiere agli obblighi di legge, risolvere controversie o proteggere il servizio. Le informazioni conservate autonomamente dai fornitori di pagamenti, analisi, pubblicità, e-mail o altri servizi di terze parti sono soggette alle rispettive politiche di conservazione e non vengono eliminate automaticamente quando elimini il tuo account Streaming Discovery. L'eliminazione dell'account non annulla nemmeno un abbonamento attivo.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="Vengono utilizzati cookie e strumenti di analisi?" HeaderClass="mud-secondary-text">
         Noi e i nostri fornitori possiamo utilizzare cookie e tecnologie simili per funzionalità essenziali, preferenze, analisi, miglioramento del servizio e pubblicità. Puoi gestire o eliminare i cookie dalle impostazioni del browser, anche se queste potrebbero non controllare tutte le tecnologie utilizzate da terze parti.
@@ -66,7 +72,9 @@
         Per creare un account è necessario un indirizzo e-mail. A seconda di come utilizzi la piattaforma, possiamo trattare anche dati dell'account e informazioni tecniche o di utilizzo, come descritto nella nostra <a href=@($"/{Culture}/legal/privacy")>Informativa sulla privacy</a>.
     </MudExpansionPanel>
     <MudExpansionPanel Text="Come posso eliminare il mio account?" HeaderClass="mud-secondary-text">
-        Puoi richiedere l'eliminazione dell'account tramite le opzioni dell'account o di assistenza nel Centro assistenza. Se hai un abbonamento attivo, devi cancellarlo presso il relativo fornitore di pagamento o piattaforma prima che l'eliminazione dell'account possa essere completata.
+        
+        Puoi richiedere l'eliminazione del tuo account tramite il Centro assistenza o contattando support@streamingdiscovery.com. Se hai un abbonamento attivo, annullalo separatamente presso il fornitore o la piattaforma utilizzati per l'acquisto. L'eliminazione dell'account non annulla l'abbonamento né interrompe gli addebiti futuri.
+    
     </MudExpansionPanel>
 </MudExpansionPanels>
 
@@ -86,7 +94,9 @@
         Gestisci o annulla l'abbonamento tramite Streaming Discovery oppure tramite il fornitore di pagamento o la piattaforma utilizzati per l'acquisto, a seconda dei casi. La cancellazione interrompe generalmente i rinnovi futuri, ma non dà automaticamente diritto al rimborso del periodo di fatturazione in corso.
     </MudExpansionPanel>
     <MudExpansionPanel Text="Devo annullare l'abbonamento prima di eliminare l'account?" HeaderClass="mud-secondary-text">
-        Sì. L'eliminazione dell'account non annulla automaticamente un abbonamento gestito da un fornitore di pagamento o da un app store. Annullalo presso il fornitore tramite cui ti sei abbonato prima di richiedere l'eliminazione dell'account.
+        
+        A seconda del dispositivo, della piattaforma e della regione, i pagamenti possono essere gestiti da Stripe, un servizio di elaborazione dei pagamenti online; Apple, Google Play o Microsoft Store, piattaforme di distribuzione di app che elaborano gli acquisti effettuati nei rispettivi store; oppure Paddle, un servizio di gestione dei pagamenti e degli abbonamenti. Questi fornitori trattano i dati di pagamento secondo le proprie informative sulla privacy. Conserviamo le informazioni sull'abbonamento necessarie per gestire e verificare il tuo piano, ma non riceviamo i dati completi della carta quando li inserisci direttamente presso il fornitore di pagamento.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="Come vengono elaborati i pagamenti?" HeaderClass="mud-secondary-text">
         In base alla disponibilità, i pagamenti possono essere elaborati da Stripe, Apple, Google Play, Microsoft Store o Paddle. Conserviamo le informazioni sull'abbonamento necessarie per gestire il piano, ma non riceviamo i dati completi della carta quando li inserisci direttamente presso il fornitore di pagamento. Le opzioni variano in base alla piattaforma e alla regione.

@@ -8,19 +8,25 @@
         </TitleContent>
     </MudExpansionPanel>
     <MudExpansionPanel Text="Quais informações o Streaming Discovery coleta?" HeaderClass="mud-secondary-text">
-        Dependendo dos recursos utilizados, podemos processar seu endereço de e-mail, nome de exibição, identificador da conta, preferências de streaming, atividade de visualização, conteúdo salvo, informações do dispositivo e de uso, além de mensagens ou comentários enviados por você. Informações relacionadas à assinatura também podem ser processadas quando você faz uma compra. Consulte nossa <a href=@($"/{Culture}/legal/privacy")>Política de Privacidade</a> para obter detalhes.
+        
+        Dependendo dos recursos utilizados, podemos processar seu endereço de e-mail e informações da conta para cadastro e login, além de um identificador de conta para associá-la às suas preferências, listas e atividades de visualização salvas. Também podemos processar informações do dispositivo e de uso, mensagens e comentários enviados por você, além de informações relacionadas à assinatura quando você faz uma compra. A autenticação é gerenciada pelo Clerk, e seu endereço de e-mail não é armazenado no banco de dados da aplicação. Consulte nossa <a href=@($"/{Culture}/legal/privacy")>Política de Privacidade</a> para obter detalhes.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="O Streaming Discovery vende minhas informações pessoais?" HeaderClass="mud-secondary-text">
         Não vendemos informações pessoais em troca de dinheiro. No entanto, determinadas divulgações a provedores de análise ou publicidade podem ser consideradas compartilhamento para publicidade comportamental entre contextos, conforme leis de privacidade como a CCPA e a CPRA. Saiba mais sobre suas opções e envie uma solicitação de exclusão na página <a href=@($"/{Culture}/legal/do-not-sell")>Não Vender ou Compartilhar Minhas Informações Pessoais</a>.
     </MudExpansionPanel>
     <MudExpansionPanel Text="Minhas informações são compartilhadas com terceiros?" HeaderClass="mud-secondary-text">
-        Compartilhamos informações com prestadores de serviços quando necessário para operar, manter, proteger ou aprimorar a plataforma, processar transações ou cumprir obrigações legais. Esses prestadores podem oferecer suporte à autenticação, hospedagem, análise, publicidade, feedback, pagamentos e envio de e-mails. Quando aplicável, o tratamento também está sujeito às políticas de privacidade dos próprios prestadores.
+        
+        Compartilhamos informações com prestadores de serviços quando necessário para operar a plataforma e fornecer seus recursos. Dependendo do que você utiliza, esses prestadores incluem Clerk para serviços de conta; Google Analytics e Microsoft Clarity para análise; UserJot para feedback; Google AdSense e seus parceiros para publicidade; Stripe, Apple, Google Play, Microsoft Store e Paddle para pagamentos e assinaturas; e ZeptoMail para e-mails relacionados ao serviço. Quando aplicável, esses prestadores processam informações de acordo com suas próprias políticas de privacidade.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="Posso baixar ou solicitar uma cópia dos meus dados?" HeaderClass="mud-secondary-text">
         Você pode baixar determinadas informações da conta usando o recurso Baixar Dados na Central de Ajuda. Também pode enviar uma solicitação de privacidade pela Central de Ajuda ou escrever para support@streamingdiscovery.com. Os direitos disponíveis dependem da sua localização e das leis de privacidade aplicáveis.
     </MudExpansionPanel>
     <MudExpansionPanel Text="O que acontece quando excluo minha conta?" HeaderClass="mud-secondary-text">
-        As informações pessoais e o conteúdo salvo associados à sua conta são removidos dos nossos serviços ativos, exceto as informações que devemos ou podemos manter por motivos legais, de segurança ou operacionais. A exclusão da conta não apaga automaticamente informações mantidas independentemente por provedores de pagamento, análise, publicidade, e-mail ou outros terceiros.
+        
+        Excluímos as informações pessoais associadas à sua conta quando elas deixam de ser necessárias, exceto aquelas que precisamos manter para cumprir obrigações legais, resolver disputas ou proteger o serviço. As informações mantidas independentemente por provedores de pagamento, análise, publicidade, e-mail ou outros terceiros estão sujeitas às políticas de retenção deles e não são excluídas automaticamente quando você exclui sua conta do Streaming Discovery. A exclusão da conta também não cancela uma assinatura ativa.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="São usados cookies e ferramentas de análise?" HeaderClass="mud-secondary-text">
         Nós e nossos prestadores de serviços podemos usar cookies e tecnologias semelhantes para recursos essenciais, preferências, análise, melhoria do serviço e publicidade. Você pode gerenciar ou excluir cookies nas configurações do navegador, embora elas possam não controlar todas as tecnologias utilizadas por terceiros.
@@ -66,7 +72,9 @@
         É necessário um endereço de e-mail para criar uma conta. Dependendo de como você usa a plataforma, também podemos processar dados da conta e informações técnicas ou de uso, conforme descrito na nossa <a href=@($"/{Culture}/legal/privacy")>Política de Privacidade</a>.
     </MudExpansionPanel>
     <MudExpansionPanel Text="Como posso excluir minha conta?" HeaderClass="mud-secondary-text">
-        Você pode solicitar a exclusão da conta pelas opções de conta ou suporte na Central de Ajuda. Se tiver uma assinatura ativa, deverá cancelá-la com o provedor de pagamento ou plataforma correspondente antes que a exclusão da conta seja concluída.
+        
+        Você pode solicitar a exclusão da conta pela Central de Ajuda ou entrando em contato com support@streamingdiscovery.com. Se tiver uma assinatura ativa, cancele-a separadamente com o provedor ou plataforma onde fez a compra. A exclusão da conta não cancela a assinatura nem interrompe cobranças futuras.
+    
     </MudExpansionPanel>
 </MudExpansionPanels>
 
@@ -86,7 +94,9 @@
         Gerencie ou cancele sua assinatura pelo Streaming Discovery ou pelo provedor de pagamento ou plataforma usada na compra, conforme aplicável. O cancelamento geralmente interrompe renovações futuras, mas não garante automaticamente o reembolso do período de cobrança atual.
     </MudExpansionPanel>
     <MudExpansionPanel Text="Preciso cancelar minha assinatura antes de excluir minha conta?" HeaderClass="mud-secondary-text">
-        Sim. A exclusão da conta não cancela automaticamente uma assinatura gerenciada por um provedor de pagamento ou loja de aplicativos. Cancele-a com o provedor pelo qual assinou antes de solicitar a exclusão da conta.
+        
+        Dependendo do dispositivo, da plataforma e da região, os pagamentos podem ser processados pela Stripe, um serviço de processamento de pagamentos online; pela Apple, Google Play ou Microsoft Store, plataformas de distribuição de aplicativos que processam compras feitas em suas lojas; ou pela Paddle, um serviço de gerenciamento de pagamentos e assinaturas. Esses provedores processam os dados de pagamento de acordo com suas próprias políticas de privacidade. Mantemos as informações da assinatura necessárias para gerenciar e verificar seu plano, mas não recebemos os dados completos do cartão quando você os informa diretamente ao provedor de pagamento.
+    
     </MudExpansionPanel>
     <MudExpansionPanel Text="Como os pagamentos são processados?" HeaderClass="mud-secondary-text">
         Conforme a disponibilidade, os pagamentos podem ser processados pela Stripe, Apple, Google Play, Microsoft Store ou Paddle. Mantemos as informações da assinatura necessárias para gerenciar seu plano, mas não recebemos os dados completos do cartão quando você os informa diretamente ao provedor de pagamento. As opções variam conforme a plataforma e a região.
