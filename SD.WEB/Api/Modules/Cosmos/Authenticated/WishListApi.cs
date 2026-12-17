@@ -1,4 +1,4 @@
-﻿using SD.Common.Core.Requests;
+using SD.Common.Core.Requests;
 using SD.WEB.Api.Core;
 
 namespace SD.WEB.Api.Modules.Cosmos.Authenticated;
