@@ -285,6 +285,10 @@ export const environment = {
         });
     },
     async isAdBlocked() {
+        if (typeof window.isAdBlocked !== "boolean") {
+            window.isAdBlocked = false;
+        }
+
         if (!window.appConfig) { return false; }
         if (window.appConfig?.isLocalhost === true) { return false; }
         if (window.appConfig?.isBot === true) { return false; }
