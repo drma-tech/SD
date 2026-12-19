@@ -1,4 +1,5 @@
 using Microsoft.AspNetCore.Components;
+using Microsoft.JSInterop;
 using System.Globalization;
 
 namespace SD.WEB.Modules.Media
@@ -25,7 +26,7 @@ namespace SD.WEB.Modules.Media
         public string? ImdbId { get; set; }
         public string? EnglishTitle { get; set; }
 
-        private RenderControlState<MediaDetail?> State { get; set; } = new(null, obj => obj == null);
+        private RenderControlState<MediaDetail?> State { get; set; } = new(initialValue: null, obj => obj == null);
 
         protected override List<string?> GetParameterKey()
         {
@@ -40,6 +41,14 @@ namespace SD.WEB.Modules.Media
         {
             try
             {
+                var blockedCache = await JsRuntime.InvokeAsync<bool?>("eval", Cts.Token, "window.isAdBlocked");
+
+                if (blockedCache == true)
+                {
+                    await State.ShowWarning.Invoke(Translations.Notification.AdBlockerDetected);
+                    return;
+                }
+
                 await State.StartLoading.Invoke(null);
 
                 var lang = (await AppStateStatic.GetContentLanguage(JsRuntime, Cts.Token)).GetFieldSettings(translate: false).Name ?? "en-US";
@@ -67,7 +76,7 @@ namespace SD.WEB.Modules.Media
             }
         }
 
-        protected override async Task<bool> LoadInteropDataAsync(Microsoft.JSInterop.IJSRuntime JsRuntime)
+        protected override async Task<bool> LoadInteropDataAsync(IJSRuntime JsRuntime)
         {
             Region = await AppStateStatic.GetRegion(IpInfoApi, JsRuntime, Cts.Token);
 
