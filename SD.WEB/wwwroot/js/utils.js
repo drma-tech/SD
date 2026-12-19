@@ -289,71 +289,64 @@ export const environment = {
         if (window.appConfig?.isLocalhost === true) { return false; }
         if (window.appConfig?.isBot === true) { return false; }
         if (window.appConfig?.blazorSupported !== true) { return false; }
-        if (window.isAdBlocked === false) { return false; }
 
-        //detect if adsense exists
+        const attempts = window.adBlockDetectionAttempts ?? 0;
+        if (attempts >= 2 && typeof window.isAdBlocked === "boolean") {
+            return window.isAdBlocked;
+        }
+
+        const attemptNumber = attempts + 1;
+        window.adBlockDetectionAttempts = attemptNumber;
+
+        const finish = (blocked) => {
+            if (attemptNumber >= 2) {
+                window.isAdBlocked = blocked;
+            }
+            return blocked;
+        };
+
         const els = document.querySelectorAll('.adsbygoogle');
         if (!els.length) {
-            // Sentry.captureMessage("ad blocked - no .adsbygoogle elements found", "error");
-            window.isAdBlocked = false;
-            return false;
+            return finish(false);
         }
 
         const state = await environment.waitForAds(els);
-
         if (state === 'filled') {
-            window.isAdBlocked = false;
-            return false;
+            return finish(false);
         }
 
-        //if not filled, test if adsbygoogle can be loaded
         const googlesyndication = await environment.testUrl(
             'https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js'
         );
-
         if (!googlesyndication) {
-            window.isAdBlocked = true;
-            return true;
+            return finish(true);
         }
 
-        //test browser brave as adsbygoogle works normally
         const isBrave = navigator.brave && typeof navigator.brave.isBrave === 'function' && await navigator.brave.isBrave();
-
         if (isBrave) {
-            const fundingchoicesmessages =
-                await environment.testUrl(
-                    'https://fundingchoicesmessages.google.com/i/pub-5145928155833172?ers=1'
-                );
-
+            const fundingchoicesmessages = await environment.testUrl(
+                'https://fundingchoicesmessages.google.com/i/pub-5145928155833172?ers=1'
+            );
             if (!fundingchoicesmessages) {
-                window.isAdBlocked = true;
-                return true;
+                return finish(true);
             }
         }
 
-        //other blockers block other urls
         const sentry = await environment.testUrl(
             'https://js.sentry-cdn.com/94ae67eb3fb0bc82327607ddd9d6aebb.min.js'
         );
-
         if (!sentry) {
-            window.isAdBlocked = true;
-            return true;
+            return finish(true);
         }
 
         const clarity = await environment.testUrl(
             'https://www.clarity.ms/tag/r2iwqdpwtv'
         );
-
         if (!clarity) {
-            window.isAdBlocked = true;
-            return true;
+            return finish(true);
         }
 
-        // Sentry.captureMessage("ad blocked - Ads failed but no blocker detected", "error");
-
-        window.isAdBlocked = false;
-        return false;
+        return finish(false);
     }
 };
 
