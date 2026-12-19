@@ -285,10 +285,6 @@ export const environment = {
         });
     },
     async isAdBlocked() {
-        if (typeof window.isAdBlocked !== "boolean") {
-            window.isAdBlocked = false;
-        }
-
         if (!window.appConfig) { return false; }
         if (window.appConfig?.isLocalhost === true) { return false; }
         if (window.appConfig?.isBot === true) { return false; }
@@ -298,13 +294,11 @@ export const environment = {
         const lastAttemptAt = window.adBlockDetectionLastAttemptAt ?? 0;
 
         if (now - lastAttemptAt < 2000) {
-            return typeof window.isAdBlocked === "boolean"
-                ? window.isAdBlocked
-                : false;
+            return window.isAdBlocked;
         }
 
         const attempts = window.adBlockDetectionAttempts ?? 0;
-        if (attempts >= 2 && typeof window.isAdBlocked === "boolean") {
+        if (attempts >= 2) {
             return window.isAdBlocked;
         }
 
@@ -314,7 +308,7 @@ export const environment = {
         window.adBlockDetectionAttempts = attemptNumber;
 
         const finish = (blocked) => {
-            if (attemptNumber >= 2) {
+            if (attemptNumber <= 2) {
                 window.isAdBlocked = blocked;
             }
             return blocked;
