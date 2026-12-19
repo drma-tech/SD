@@ -294,16 +294,12 @@ export const environment = {
         const lastAttemptAt = window.adBlockDetectionLastAttemptAt ?? 0;
 
         if (now - lastAttemptAt < 2000) {
-            return typeof window.isAdBlocked === "boolean"
-                ? window.isAdBlocked
-                : false;
+            return typeof window.isAdBlocked === "boolean" ? window.isAdBlocked : false;
         }
 
         const attempts = window.adBlockDetectionAttempts ?? 0;
         if (attempts >= 2) {
-            return typeof window.isAdBlocked === "boolean"
-                ? window.isAdBlocked
-                : false;
+            return typeof window.isAdBlocked === "boolean" ? window.isAdBlocked : false;
         }
 
         window.adBlockDetectionLastAttemptAt = now;
