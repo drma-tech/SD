@@ -290,10 +290,21 @@ export const environment = {
         if (window.appConfig?.isBot === true) { return false; }
         if (window.appConfig?.blazorSupported !== true) { return false; }
 
+        const now = Date.now();
+        const lastAttemptAt = window.adBlockDetectionLastAttemptAt ?? 0;
+
+        if (now - lastAttemptAt < 2000) {
+            return typeof window.isAdBlocked === "boolean"
+                ? window.isAdBlocked
+                : false;
+        }
+
         const attempts = window.adBlockDetectionAttempts ?? 0;
         if (attempts >= 2 && typeof window.isAdBlocked === "boolean") {
             return window.isAdBlocked;
         }
+
+        window.adBlockDetectionLastAttemptAt = now;
 
         const attemptNumber = attempts + 1;
         window.adBlockDetectionAttempts = attemptNumber;
