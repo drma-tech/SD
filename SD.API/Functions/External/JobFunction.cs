@@ -72,7 +72,7 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repoMa
             var moviesToRemove = new List<WatchingListItem>();
 
             var userId = doc.Identity.RawId;
-            var user = users.UserList!.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.OrdinalIgnoreCase)) ?? throw new InvestigationException("Clerk user not found");
+            var user = users.UserListOrCursorPage!.ArrayOfUser!.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.OrdinalIgnoreCase)) ?? throw new InvestigationException("Clerk user not found");
 
             await ProcessMovies(client, parameters, doc, newMovies, moviesToRemove, cancellationToken);
             await ProcessShows(client, parameters, doc, newSeasons, cancellationToken);
@@ -172,7 +172,7 @@ public class JobFunction(IHttpClientFactory factory, CosmosMainRepository repoMa
             doc.Notified = true;
             await coldRepo.UpsertItemAsync(doc);
 
-            var user = users.UserList!.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.OrdinalIgnoreCase)) ?? throw new InvestigationException("Clerk user not found");
+            var user = users.UserListOrCursorPage!.ArrayOfUser!.FirstOrDefault(u => string.Equals(u.Id, userId, StringComparison.OrdinalIgnoreCase)) ?? throw new InvestigationException("Clerk user not found");
 
             var zepto = new ZeptoMailClient(factory, ApiStartup.Configurations.ZeptoMail!.ApiKey!);
             if (user.EmailAddresses.NotEmpty())
