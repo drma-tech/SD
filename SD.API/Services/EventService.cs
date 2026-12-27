@@ -3,9 +3,9 @@ using SD.Common.Models.Auth;
 
 namespace SD.API.Services
 {
-    internal static class EventService
+    internal class EventService(CosmosColdRepository repo)
     {
-        public static async Task AddEvent(CosmosColdRepository repo, string? userId, string? source, string? description, string? ip, CancellationToken cancellationToken)
+        public async Task AddEvent(string? userId, string? source, string? description, string? ip, CancellationToken cancellationToken)
         {
             if (userId.Empty()) throw new InvestigationException("UserId is empty");
 
@@ -18,7 +18,7 @@ namespace SD.API.Services
             await repo.UpsertItemAsync(doc);
         }
 
-        public static async Task DeleteEvents(CosmosColdRepository repo, string? userId)
+        public async Task DeleteEvents(string? userId)
         {
             await repo.DeleteItemAsync<AuthEvent>(new ColdIdentity(ColdType.Event, userId));
         }

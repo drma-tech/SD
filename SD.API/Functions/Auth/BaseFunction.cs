@@ -5,7 +5,7 @@ using SD.Common.Core.Types;
 
 namespace SD.API.Functions.Auth;
 
-public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository repoCold)
+internal class BaseFunction(CosmosMainRepository repo, LoginService loginService, EventService eventService, UserService userService)
 {
     [Function("DocRemove")]
     public async Task<HttpResponseData?> DocRemove(
@@ -15,13 +15,13 @@ public class BaseFunction(CosmosMainRepository repo, CosmosColdRepository repoCo
 
         if (doc == "principal")
         {
-            await UserService.DeleteUser(repo, userId, deleteClerk: true, cancellationToken);
-            await EventService.DeleteEvents(repoCold, userId);
-            await LoginService.DeleteLogins(repoCold, userId);
+            await userService.DeleteUser(userId, deleteClerk: true, cancellationToken);
+            await eventService.DeleteEvents(userId);
+            await loginService.DeleteLogins(userId);
         }
         else if (doc == "clerk")
         {
-            await UserService.DeleteClerkUser(userId);
+            await userService.DeleteClerkUser(userId);
         }
         else if (doc == "wishlist")
         {

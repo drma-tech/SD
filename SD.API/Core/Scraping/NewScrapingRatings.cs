@@ -15,7 +15,7 @@ namespace SD.API.Core.Scraping
         /// <param name="factory"></param>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
-        public static async Task ProcessApiFilmShowRatings(this HttpRequestData req, IHttpClientFactory factory, Ratings ratings, CancellationToken cancellationToken)
+        public static async Task ProcessApiFilmShowRatings(this IHttpClientFactory factory, Ratings ratings, CancellationToken cancellationToken)
         {
             try
             {
@@ -61,7 +61,7 @@ namespace SD.API.Core.Scraping
             }
             catch (Exception ex)
             {
-                ProcessException(req, ex);
+                ProcessException(ex);
             }
         }
 
@@ -74,7 +74,7 @@ namespace SD.API.Core.Scraping
         /// <param name="factory"></param>
         /// <param name="cancellationToken"></param>
         /// <returns></returns>
-        public static async Task ProcessApiMoviesRatings2(this HttpRequestData req, IHttpClientFactory factory, Ratings ratings, CancellationToken cancellationToken)
+        public static async Task ProcessApiMoviesRatings2(this IHttpClientFactory factory, Ratings ratings, CancellationToken cancellationToken)
         {
             try
             {
@@ -106,21 +106,17 @@ namespace SD.API.Core.Scraping
                 ratings.letterboxd ??= letterboxdRating?.ToString(CultureInfo.InvariantCulture);
                 ratings.letterboxdLink ??= result?.ratings?.letterboxd?.url;
             }
-            catch (OperationCanceledException)
-            {
-                //do nothing
-            }
-            catch (ObjectDisposedException)
+            catch (Exception ex) when (ex is OperationCanceledException || ex is ObjectDisposedException)
             {
                 //do nothing
             }
             catch (Exception ex)
             {
-                ProcessException(req, ex);
+                ProcessException(ex);
             }
         }
 
-        private static void ProcessException(HttpRequestData req, Exception ex)
+        private static void ProcessException(Exception ex)
         {
             if (string.Equals(ex.Message, "Not Found", StringComparison.OrdinalIgnoreCase))
             {
@@ -132,7 +128,7 @@ namespace SD.API.Core.Scraping
                 return;
             }
 
-            req.LogError(ex);
+            SentrySdk.CaptureException(ex);
 
             if (ex.Message.Contains("Too Many Requests", StringComparison.OrdinalIgnoreCase))
             {

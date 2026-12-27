@@ -1,11 +1,19 @@
 ﻿using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
+using System.Linq.Expressions;
 
 namespace SD.API.Services
 {
-    internal static class LoginService
+    internal class LoginService(CosmosColdRepository repo)
     {
-        public static async Task AddLogin(CosmosColdRepository repo, string? userId, string? platform, string? country, string? ip, CancellationToken cancellationToken)
+        public async Task<AuthLogin?> GetLogin(string? userId, CancellationToken cancellationToken)
+        {
+            if (userId.Empty()) throw new InvestigationException("UserId is empty");
+
+            return await repo.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, userId), cancellationToken);
+        }
+
+        public async Task AddLogin(string? userId, string? platform, string? country, string? ip, CancellationToken cancellationToken)
         {
             if (userId.Empty()) throw new InvestigationException("UserId is empty");
 
@@ -32,7 +40,12 @@ namespace SD.API.Services
             await repo.UpsertItemAsync(login);
         }
 
-        public static async Task DeleteLogins(CosmosColdRepository repo, string? userId)
+        public async Task<IReadOnlyCollection<AuthLogin>> ListUsers(Expression<Func<AuthLogin, bool>>? predicate, CancellationToken cancellationToken)
+        {
+            return await repo.Query(ColdType.Login, predicate, p => p.Take(100), cancellationToken);
+        }
+
+        public async Task DeleteLogins(string? userId)
         {
             await repo.DeleteItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, userId));
         }

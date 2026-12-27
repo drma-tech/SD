@@ -5,9 +5,9 @@ using SD.Common.Models.Auth;
 
 namespace SD.API.Services
 {
-    internal static class UserService
+    internal class UserService(CosmosMainRepository repo)
     {
-        public static async Task DeleteUser(CosmosMainRepository repo, string? userId, bool deleteClerk, CancellationToken cancellationToken)
+        public async Task DeleteUser(string? userId, bool deleteClerk, CancellationToken cancellationToken)
         {
             if (userId.Empty()) throw new InvestigationException("UserId is empty");
 
@@ -34,7 +34,7 @@ namespace SD.API.Services
             //todo: delete jobs records if exists
         }
 
-        public static async Task DeleteClerkUser(string userId)
+        public async Task DeleteClerkUser(string userId)
         {
             var sdk = new ClerkBackendApi(bearerAuth: ApiStartup.Configurations.ClerkAuth!.SecretKey);
             await sdk.Users.DeleteAsync(userId);

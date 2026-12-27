@@ -5,7 +5,7 @@ using SD.Common.Models.Auth;
 
 namespace SD.API.Functions.Auth;
 
-public class LoginFunction(CosmosColdRepository repo)
+internal class LoginFunction(LoginService loginService)
 {
     [Function("LoginGet")]
     public async Task<AuthLogin?> LoginGet(
@@ -13,7 +13,7 @@ public class LoginFunction(CosmosColdRepository repo)
     {
         var userId = await req.GetUserIdAsync();
 
-        return await repo.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, userId), cancellationToken);
+        return await loginService.GetLogin(userId, cancellationToken);
     }
 
     [Function("LoginAdd")]
@@ -25,6 +25,6 @@ public class LoginFunction(CosmosColdRepository repo)
         var ip = req.GetUserIP(includePort: true);
         var userId = await req.GetUserIdAsync();
 
-        await LoginService.AddLogin(repo, userId, platform, country, ip, cancellationToken);
+        await loginService.AddLogin(userId, platform, country, ip, cancellationToken);
     }
 }

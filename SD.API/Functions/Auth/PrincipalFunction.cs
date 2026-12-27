@@ -5,62 +5,8 @@ using SD.Common.Models.Auth;
 
 namespace SD.API.Functions.Auth;
 
-public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository repoCold, IHttpClientFactory factory)
+internal class PrincipalFunction(CosmosMainRepository repo, IHttpClientFactory factory, LoginService loginService, EventService eventService)
 {
-    //[Function("TransferColdData")]
-    //public async Task TransferColdData(
-    //   [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "principal/transfer-cold-data")] HttpRequestData req, CancellationToken cancellationToken)
-    //{
-    //    var logins = await repo.Query<AuthLoginOld>(MainType.Login, predicate: null, transform: null, cancellationToken);
-
-    //    foreach (var doc in logins)
-    //    {
-    //        var id = doc.Identity.RawId!;
-    //        var authLogin = new AuthLogin(id)
-    //        {
-    //            UserId = doc.UserId,
-    //            Notified = doc.Notified,
-    //            Accesses = doc.Accesses,
-    //        };
-
-    //        await repoCold.CreateItemAsync(authLogin);
-    //    }
-
-    //    var principals = await repo.Query<AuthPrincipal>(MainType.Principal, predicate: null, transform: null, cancellationToken);
-
-    //    foreach (var doc in principals)
-    //    {
-    //        var id = doc.Identity.RawId!;
-    //        var authEvent = new AuthEvent(id)
-    //        {
-    //            Events = doc.Events,
-    //        };
-
-    //        await repoCold.CreateItemAsync(authEvent);
-    //    }
-    //}
-
-    //[Function("DeleteOldData")]
-    //public async Task DeleteOldData(
-    //   [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "principal/delete-old-data")] HttpRequestData req, CancellationToken cancellationToken)
-    //{
-    //    var logins = await repo.Query<AuthLoginOld>(MainType.Login, predicate: null, transform: null, cancellationToken);
-
-    //    foreach (var doc in logins)
-    //    {
-    //        var id = doc.Identity.RawId!;
-
-    //        await repo.DeleteItemAsync<AuthLoginOld>(new MainIdentity(MainType.Login, id));
-    //    }
-
-    //    var principals = await repo.Query<AuthPrincipal>(MainType.Principal, predicate: null, transform: null, cancellationToken);
-
-    //    foreach (var doc in principals)
-    //    {
-    //        await repo.UpsertItemAsync(doc);
-    //    }
-    //}
-
     [Function("PrincipalGet")]
     public async Task<HttpResponseData?> PrincipalGet(
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "principal/get")] HttpRequestData req, CancellationToken cancellationToken)
@@ -96,8 +42,8 @@ public class PrincipalFunction(CosmosMainRepository repo, CosmosColdRepository r
         var country = req.GetQueryParameter("country", required: false);
         var ip = req.GetUserIP(includePort: false) ?? throw new InvestigationException("Failed to retrieve IP");
 
-        await LoginService.AddLogin(repoCold, userId, platform, country, ip, cancellationToken);
-        await EventService.AddEvent(repoCold, userId, "User Registration", "Terms of use accepted", ip, cancellationToken);
+        await loginService.AddLogin(userId, platform, country, ip, cancellationToken);
+        await eventService.AddEvent(userId, "User Registration", "Terms of use accepted", ip, cancellationToken);
 
         return principal;
     }

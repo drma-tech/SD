@@ -12,7 +12,7 @@ using System.Text.Json;
 
 namespace SD.API.Functions.Auth;
 
-public class PaymentFunction(CosmosMainRepository repo, CosmosColdRepository coldRepo, IHttpClientFactory factory, IHostEnvironment hostEnvironment)
+internal class PaymentFunction(CosmosMainRepository repo, EventService eventService, IHttpClientFactory factory, IHostEnvironment hostEnvironment)
 {
     private const string APP_CODE = "sd";
     private const string APP = "app";
@@ -69,7 +69,7 @@ public class PaymentFunction(CosmosMainRepository repo, CosmosColdRepository col
             client.AddSubscription(sub);
 
             //https://developer.apple.com/documentation/appstorereceipts/status
-            await EventService.AddEvent(coldRepo, userId, "Apple", string.Create(CultureInfo.InvariantCulture, $"Subscription created with status = {result.status} and id = {purchase.original_transaction_id}"), ip, cancellationToken);
+            await eventService.AddEvent(userId, "Apple", string.Create(CultureInfo.InvariantCulture, $"Subscription created with status = {result.status} and id = {purchase.original_transaction_id}"), ip, cancellationToken);
         }
         finally
         {
@@ -117,7 +117,7 @@ public class PaymentFunction(CosmosMainRepository repo, CosmosColdRepository col
         principal.StripeCustomerId = customer.Id;
 
         var ip = req.GetUserIP(includePort: true);
-        await EventService.AddEvent(coldRepo, userId, "Stripe", $"User registered with id:{customer.Id}", ip, cancellationToken);
+        await eventService.AddEvent(userId, "Stripe", $"User registered with id:{customer.Id}", ip, cancellationToken);
 
         return await repo.UpsertItemAsync(principal);
     }
@@ -177,7 +177,7 @@ public class PaymentFunction(CosmosMainRepository repo, CosmosColdRepository col
 
         principal.AddSubscription(sub);
 
-        await EventService.AddEvent(coldRepo, userId, "Stripe", $"Session created with cycle = {cycle} and SessionId = {session.Id}", ip, cancellationToken);
+        await eventService.AddEvent(userId, "Stripe", $"Session created with cycle = {cycle} and SessionId = {session.Id}", ip, cancellationToken);
 
         await repo.UpsertItemAsync(principal);
 
