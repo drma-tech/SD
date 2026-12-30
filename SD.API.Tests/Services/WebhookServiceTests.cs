@@ -238,6 +238,63 @@ public class WebhookServiceTests
     }
 
     [Test]
+    public async Task AppleWebhook_ThrowsInvestigationException_WhenPrincipalDoesNotExist()
+    {
+        ConfigureAppleNotification(
+            "DID_RENEW",
+            null,
+            "transaction-without-principal",
+            "premium_monthly",
+            DateTimeOffset.UtcNow.AddDays(30));
+
+        await Assert.ThrowsAsync<InvestigationException>(() => ProcessAppleNotification());
+
+        Assert.That(_clerkHttpClient.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task AppleWebhook_ThrowsInvestigationException_WhenProductIdIsMissing()
+    {
+        const string userId = "user-without-product";
+        const string transactionId = "transaction-without-product";
+
+        await SeedAppleSubscription(userId, transactionId, DateTimeOffset.UtcNow.AddDays(10));
+        ConfigureAppleNotification(
+            "DID_RENEW",
+            null,
+            transactionId,
+            "premium_monthly",
+            DateTimeOffset.UtcNow.AddDays(30));
+        _appleJwtDecoder.Transaction.ProductId = null!;
+
+        await Assert.ThrowsAsync<InvestigationException>(() => ProcessAppleNotification());
+
+        var principal = await ReadPrincipal(userId);
+        Assert.That(principal.Subscriptions.Single().Cycle, Is.EqualTo(AccountCycle.Monthly));
+        Assert.That(_clerkHttpClient.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task AppleWebhook_DoesNotShortenSubscription_WhenOlderExpirationIsReceived()
+    {
+        const string userId = "user-stale-renewal";
+        const string transactionId = "transaction-stale-renewal";
+        var currentExpiry = DateTimeOffset.UtcNow.AddDays(40);
+        var staleExpiry = DateTimeOffset.UtcNow.AddDays(10);
+
+        await SeedAppleSubscription(userId, transactionId, currentExpiry);
+        ConfigureAppleNotification("DID_RENEW", null, transactionId, "premium_monthly", staleExpiry);
+
+        await ProcessAppleNotification();
+
+        var principal = await ReadPrincipal(userId);
+
+        Assert.That(principal.Subscriptions.Single().ExpiresDate, Is.EqualTo(currentExpiry));
+        Assert.That(principal.GetActiveSubscription(), Is.Not.Null);
+        Assert.That(_clerkHttpClient.Requests.Single().Body, Does.Contain("false"));
+    }
+
+    [Test]
     public async Task StripeWebhook_ThrowsInvestigationException_WhenSignatureIsMissing()
     {
         await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(_clerk, null!, "{}", null, null, CancellationToken.None));
