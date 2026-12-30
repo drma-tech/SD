@@ -1,7 +1,6 @@
 using SD.API.Tests.Fakes;
 using SD.Common.Core.Requests;
-using SD.Common.Enums;
-using SD.Common.Models;
+using SD.Common.Core.Types;
 
 namespace SD.API.Tests.Services;
 
@@ -52,9 +51,7 @@ public class WishListServiceTests
         Assert.That(result.Movies, Has.Count.EqualTo(1));
         Assert.That(result.Movies.Single(), Is.EqualTo(item));
 
-        var persisted = await _repository.ReadItemAsync<WishList>(
-            new MainIdentity(MainType.WishList, "user-1"),
-            CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
         Assert.That(persisted!.Movies, Has.Count.EqualTo(1));
@@ -107,9 +104,7 @@ public class WishListServiceTests
         Assert.That(result!.Movies, Is.Empty);
         Assert.That(result.Shows.Select(x => x.id), Is.EqualTo(new[] { "show-1" }));
 
-        var persisted = await _repository.ReadItemAsync<WishList>(
-            new MainIdentity(MainType.WishList, "user-1"),
-            CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, "user-1"), CancellationToken.None);
 
         Assert.That(persisted!.Movies, Is.Empty);
         Assert.That(persisted.Shows, Has.Count.EqualTo(1));
@@ -126,33 +121,28 @@ public class WishListServiceTests
         Assert.That(result!.Movies, Is.Empty);
         Assert.That(result.Shows, Is.Empty);
 
-        var persisted = await _repository.ReadItemAsync<WishList>(
-            new MainIdentity(MainType.WishList, "user-1"),
-            CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
     }
 
     [Test]
-    public void AddItem_ThrowsArgumentNullException_WhenItemIsNull()
+    public async Task AddItem_ThrowsArgumentNullException_WhenItemIsNull()
     {
-        Assert.ThrowsAsync<ArgumentNullException>(
-            () => _service.AddItem("user-1", "movie", null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => _service.AddItem("user-1", "movie", null, CancellationToken.None));
     }
 
     [Test]
-    public void RemoveItem_ThrowsArgumentNullException_WhenRequestIsNull()
+    public async Task RemoveItem_ThrowsArgumentNullException_WhenRequestIsNull()
     {
-        Assert.ThrowsAsync<ArgumentNullException>(
-            () => _service.RemoveItem("user-1", null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => _service.RemoveItem("user-1", null, CancellationToken.None));
     }
 
     [Test]
-    public void AddItem_ThrowsArgumentException_WhenMediaTypeIsInvalid()
+    public async Task AddItem_ThrowsArgumentException_WhenMediaTypeIsInvalid()
     {
         var item = new WishListItem("movie-1", "Movie", null, 120);
 
-        Assert.ThrowsAsync<ArgumentException>(
-            () => _service.AddItem("user-1", "invalid", item, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentException>(() => _service.AddItem("user-1", "invalid", item, CancellationToken.None));
     }
 }
