@@ -1,10 +1,9 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using SD.Common.Core.Types;
 
 namespace SD.API.Functions.Auth;
 
-public class WishListFunction(CosmosMainRepository repo)
+internal class WishListFunction(WishListService wishListService)
 {
     [Function("WishListGet")]
     public async Task<HttpResponseData?> WishListGet(
@@ -12,7 +11,7 @@ public class WishListFunction(CosmosMainRepository repo)
     {
         var userId = await req.GetUserIdAsync();
 
-        var doc = await repo.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, userId), cancellationToken);
+        var doc = await wishListService.Get(userId, cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.OneHour, CacheMode.Private, cancellationToken);
     }
@@ -22,14 +21,8 @@ public class WishListFunction(CosmosMainRepository repo)
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "wishlist/add/{type}")] HttpRequestData req, string type, CancellationToken cancellationToken)
     {
         var userId = await req.GetUserIdAsync();
-
-        var obj = await repo.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, userId), cancellationToken);
         var newItem = await req.GetBody<WishListItem>(cancellationToken);
 
-        obj ??= new WishList(userId);
-
-        obj.AddItem(type.ParseToEnum<MediaType>(), newItem);
-
-        return await repo.UpsertItemAsync(obj);
+        return await wishListService.AddItem(userId, type, newItem, cancellationToken);
     }
 }

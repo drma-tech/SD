@@ -1,11 +1,10 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 
 namespace SD.API.Functions.Auth;
 
-internal class PrincipalFunction(CosmosMainRepository repo, IHttpClientFactory factory, LoginService loginService, EventService eventService)
+internal class PrincipalFunction(UserService userService)
 {
     [Function("PrincipalGet")]
     public async Task<HttpResponseData?> PrincipalGet(
@@ -13,9 +12,9 @@ internal class PrincipalFunction(CosmosMainRepository repo, IHttpClientFactory f
     {
         var userId = await req.GetUserIdAsync();
 
-        var model = await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken);
+        var doc = await userService.GetPrincipal(userId, cancellationToken);
 
-        return await req.CreateResponse(model, TtlCache.OneHour, CacheMode.Private, cancellationToken);
+        return await req.CreateResponse(doc, TtlCache.OneHour, CacheMode.Private, cancellationToken);
     }
 
     [Function("PrincipalAdd")]
@@ -27,24 +26,10 @@ internal class PrincipalFunction(CosmosMainRepository repo, IHttpClientFactory f
         var userId = await req.GetUserIdAsync();
         var email = await req.GetUserEmailAsync();
         var displayName = await req.GetDisplayNameAsync();
-        var body = await req.GetBody<AuthPrincipal>(cancellationToken);
-
-        await req.ValidateUser(body.UserId, cancellationToken);
-
-        var zepto = new ZeptoMailClient(factory, ApiStartup.Configurations.ZeptoMail!.ApiKey!);
-        if (email.NotEmpty()) _ = zepto.SendWelcomeTemplate(userId, email, displayName, cancellationToken);
-
-        var principal = new AuthPrincipal(userId);
-
-        principal = await repo.CreateItemAsync(principal);
-
         var platform = req.GetQueryParameter("platform", required: false);
         var country = req.GetQueryParameter("country", required: false);
-        var ip = req.GetUserIP(includePort: false) ?? throw new InvestigationException("Failed to retrieve IP");
+        var ip = req.GetUserIP(includePort: false);
 
-        await loginService.AddLogin(userId, platform, country, ip, cancellationToken);
-        await eventService.AddEvent(userId, "User Registration", "Terms of use accepted", ip, cancellationToken);
-
-        return principal;
+        return await userService.CreatePrincipal(userId, email, displayName, platform, country, ip, cancellationToken);
     }
 }

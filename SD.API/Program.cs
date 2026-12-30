@@ -106,12 +106,16 @@ static void ConfigureServices(IServiceCollection services)
         services.AddSingleton<CosmosColdRepository>();
 
         services.AddSingleton<CacheService>();
+        services.AddSingleton<EmailService>();
         services.AddSingleton<SD.API.Services.EventService>();
         services.AddSingleton<JobService>();
         services.AddSingleton<LoginService>();
+        services.AddSingleton<MyProvidersService>();
+        services.AddSingleton<PaymentService>();
         services.AddSingleton<UserService>();
         services.AddSingleton<WatchingService>();
         services.AddSingleton<WebhookService>();
+        services.AddSingleton<WishListService>();
 
         services.AddDistributedMemoryCache();
     }

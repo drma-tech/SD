@@ -5,8 +5,29 @@ using SD.Common.Models.Auth;
 
 namespace SD.API.Services
 {
-    internal class UserService(CosmosMainRepository repo)
+    internal class UserService(CosmosMainRepository repo, LoginService loginService, EventService eventService, EmailService emailService)
     {
+        public async Task<AuthPrincipal?> GetPrincipal(string? userId, CancellationToken cancellationToken)
+        {
+            if (userId.Empty()) throw new InvestigationException("UserId is empty");
+
+            return await repo.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, userId), cancellationToken);
+        }
+
+        public async Task<AuthPrincipal> CreatePrincipal(string userId, string email, string displayName, string? platform, string? country, string? ip, CancellationToken cancellationToken)
+        {
+            var principal = new AuthPrincipal(userId);
+
+            principal = await repo.CreateItemAsync(principal);
+
+            await loginService.AddLogin(userId, platform, country, ip, cancellationToken);
+            await eventService.AddEvent(userId, "User Registration", "Terms of use accepted", ip, cancellationToken);
+
+            emailService.SendWelcomeEmail(userId, email, displayName, cancellationToken);
+
+            return principal;
+        }
+
         public async Task DeleteUser(string? userId, bool deleteClerk, CancellationToken cancellationToken)
         {
             if (userId.Empty()) throw new InvestigationException("UserId is empty");

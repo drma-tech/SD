@@ -4,7 +4,7 @@ using SD.Common.Core.Types;
 
 namespace SD.API.Functions.Auth;
 
-public class MyProvidersFunction(CosmosMainRepository repo)
+internal class MyProvidersFunction(MyProvidersService myProvidersService)
 {
     [Function("MyProviders")]
     public async Task<HttpResponseData?> MyProviders(
@@ -12,7 +12,7 @@ public class MyProvidersFunction(CosmosMainRepository repo)
     {
         var userId = await req.GetUserIdAsync();
 
-        var doc = await repo.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, userId), cancellationToken);
+        var doc = await myProvidersService.Get(userId, cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.OneHour, CacheMode.Private, cancellationToken);
     }
@@ -23,14 +23,9 @@ public class MyProvidersFunction(CosmosMainRepository repo)
     {
         var userId = await req.GetUserIdAsync();
 
-        var obj = await repo.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, userId), cancellationToken);
+        var item = await req.GetBody<MyProvidersItem>(cancellationToken);
 
-        obj ??= new MyProviders(userId);
-
-        var body = await req.GetBody<MyProvidersItem>(cancellationToken);
-        obj.AddItem(new HashSet<MyProvidersItem>([body]));
-
-        return await repo.UpsertItemAsync(obj);
+        return await myProvidersService.Add(userId, item, cancellationToken);
     }
 
     [Function("MyProvidersUpdate")]
@@ -38,7 +33,9 @@ public class MyProvidersFunction(CosmosMainRepository repo)
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "my-providers/update")] HttpRequestData req, CancellationToken cancellationToken)
     {
         var body = await req.GetBody<MyProviders>(cancellationToken);
-        await req.ValidateUser(body.Id, cancellationToken);
-        return await repo.UpsertItemAsync(body);
+
+        await req.ValidateUser(body.Id);
+
+        return await myProvidersService.Update(body, cancellationToken);
     }
 }

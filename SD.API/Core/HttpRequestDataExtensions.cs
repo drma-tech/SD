@@ -11,7 +11,7 @@ namespace SD.API.Core;
 
 public static class HttpRequestDataExtensions
 {
-    public static async Task ValidateUser(this HttpRequestData req, string? requestedUserId, CancellationToken cancellationToken)
+    public static async Task ValidateUser(this HttpRequestData req, string? requestedUserId)
     {
         ArgumentNullException.ThrowIfNull(requestedUserId);
 
@@ -32,7 +32,8 @@ public static class HttpRequestDataExtensions
         return await JsonSerializer.DeserializeAsync<T>(req.Body, cancellationToken: cancellationToken);
     }
 
-    public static async Task<HttpResponseData> CreateResponse<T>(this HttpRequestData req, T? doc, TtlCache? maxAge, CacheMode mode, CancellationToken cancellationToken) where T : CosmosDocument
+    public static async Task<HttpResponseData> CreateResponse<T>(this HttpRequestData req, T? doc, TtlCache? maxAge, CacheMode mode, CancellationToken cancellationToken) 
+        where T : CosmosDocument
     {
         var response = req.CreateResponse();
 
@@ -128,7 +129,7 @@ public static class HttpRequestDataExtensions
         return response;
     }
 
-    public static async Task<HttpResponseData> CreateResponse<T>(this HttpRequestData req, HttpStatusCode status, T value, CancellationToken cancellationToken)
+    public static async Task<HttpResponseData> CreateResponse(this HttpRequestData req, HttpStatusCode status, bool value, CancellationToken cancellationToken)
     {
         var response = req.CreateResponse(status);
         await response.WriteAsJsonAsync(value, cancellationToken);
