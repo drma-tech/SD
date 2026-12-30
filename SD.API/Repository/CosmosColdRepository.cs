@@ -15,7 +15,7 @@ namespace SD.API.Repository;
 /// <param name="client"></param>
 /// <param name="logger"></param>
 public class CosmosColdRepository(CosmosClient client, ILogger<CosmosColdRepository> logger)
-     : BaseRepository<CosmosColdRepository, ColdDocument, ColdIdentity>(client, logger, "cold")
+     : BaseRepository<CosmosColdRepository, ColdDocument, ColdIdentity>(client, logger, "cold"), IColdRepository
 {
     public async Task<IReadOnlyCollection<T>> Query<T>(ColdType type, Expression<Func<T, bool>>? predicate, Func<IQueryable<T>, IQueryable<T>>? transform, CancellationToken cancellationToken)
         where T : ColdDocument

@@ -7,10 +7,11 @@ using System.Globalization;
 using System.Net.Http.Json;
 using System.Text;
 using System.Text.Json;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal class PaymentService(CosmosMainRepository repo, EventService eventService, IHttpClientFactory factory, IHostEnvironment hostEnvironment)
+    internal class PaymentService(IMainRepository repo, EventService eventService, IHttpClientFactory factory, IHostEnvironment hostEnvironment)
     {
         private const string APP_CODE = "sd";
         private const string APP = "app";

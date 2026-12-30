@@ -1,9 +1,10 @@
 ﻿using SD.Common.Core.Requests;
 using SD.Common.Core.Types;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal class WishListService(CosmosMainRepository repo)
+    internal class WishListService(IMainRepository repo)
     {
         public async Task<WishList?> Get(string userId, CancellationToken cancellationToken)
         {

@@ -8,11 +8,12 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
     internal partial class WebhookService(IHostEnvironment hostEnvironment, 
-        CosmosMainRepository repo, EventService eventService,
+        IMainRepository repo, EventService eventService,
         UserService userService, LoginService loginService)
     {
         public async Task AppleWebhook(Dictionary<string, string> body, string? ip, CancellationToken cancellationToken)

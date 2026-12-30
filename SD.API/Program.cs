@@ -102,8 +102,11 @@ static void ConfigureServices(IServiceCollection services)
         services.AddHostedService<CosmosWarmupService>();
 
         services.AddSingleton<CosmosMainRepository>();
+        services.AddSingleton<IMainRepository>(provider => provider.GetRequiredService<CosmosMainRepository>());
         services.AddSingleton<CosmosCacheRepository>();
+        services.AddSingleton<ICacheRepository>(provider => provider.GetRequiredService<CosmosCacheRepository>());
         services.AddSingleton<CosmosColdRepository>();
+        services.AddSingleton<IColdRepository>(provider => provider.GetRequiredService<CosmosColdRepository>());
 
         services.AddSingleton<CacheService>();
         services.AddSingleton<EmailService>();

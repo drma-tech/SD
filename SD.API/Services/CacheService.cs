@@ -11,10 +11,11 @@ using SD.Common.Models.Trailers;
 using System.Globalization;
 using System.Text.Json;
 using System.Text.RegularExpressions;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal partial class CacheService(IDistributedCache cache, CosmosCacheRepository cacheRepo, IHttpClientFactory factory)
+    internal partial class CacheService(IDistributedCache cache, ICacheRepository cacheRepo, IHttpClientFactory factory)
     {
         [GeneratedRegex("^(?:10[1-9]|1[1-9]\\d|[2-9]\\d{2,})K\\b|^\\d+(?:\\.\\d+)?M\\b", RegexOptions.Compiled, 1000)]
         private static partial Regex IsPopular();

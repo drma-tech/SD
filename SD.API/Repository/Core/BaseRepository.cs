@@ -4,7 +4,7 @@ using System.Net;
 
 namespace SD.API.Repository.Core
 {
-    public abstract class BaseRepository<TClass, TData, TId>
+    public abstract class BaseRepository<TClass, TData, TId> : IBaseRepository<TData, TId>
         where TClass : class
         where TData : CosmosDocument
         where TId : ICosmosIdentity

@@ -1,9 +1,10 @@
 ﻿using SD.Common.Core.Requests;
 using SD.Common.Core.Types;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal class MyProvidersService(CosmosMainRepository repo)
+    internal class MyProvidersService(IMainRepository repo)
     {
         public async Task<MyProviders?> Get(string userId, CancellationToken cancellationToken)
         {

@@ -1,9 +1,10 @@
 ﻿using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal class EventService(CosmosColdRepository repo)
+    internal class EventService(IColdRepository repo)
     {
         public async Task AddEvent(string? userId, string? source, string? description, string? ip, CancellationToken cancellationToken)
         {

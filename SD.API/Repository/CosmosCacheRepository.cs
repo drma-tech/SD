@@ -12,6 +12,6 @@ namespace SD.API.Repository;
 /// <param name="client"></param>
 /// <param name="logger"></param>
 public class CosmosCacheRepository(CosmosClient client, ILogger<CosmosCacheRepository> logger)
-     : BaseRepository<CosmosCacheRepository, CacheDocument, CacheIdentity>(client, logger, "cache")
+     : BaseRepository<CosmosCacheRepository, CacheDocument, CacheIdentity>(client, logger, "cache"), ICacheRepository
 {
 }

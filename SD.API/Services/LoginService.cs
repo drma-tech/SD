@@ -1,10 +1,11 @@
 ﻿using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 using System.Linq.Expressions;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal class LoginService(CosmosColdRepository repo)
+    internal class LoginService(IColdRepository repo)
     {
         public async Task<AuthLogin?> GetLogin(string? userId, CancellationToken cancellationToken)
         {

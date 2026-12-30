@@ -4,11 +4,12 @@ using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 using SD.Common.Models.List.Tmdb;
 using System.Globalization;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
     internal class JobService(IHttpClientFactory factory,
-        CosmosMainRepository repoMain, CosmosColdRepository repoCold,
+        IMainRepository repoMain, IColdRepository repoCold,
         WatchingService watchingService, LoginService loginService, UserService userService, EventService eventService)
     {
         private static async Task RemoveTmdbItem(string? tmdbWriteToken, HttpClient client, ResultCustomList item, MediaType type, DateTime? date, CancellationToken cancellationToken)

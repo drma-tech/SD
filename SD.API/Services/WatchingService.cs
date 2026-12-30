@@ -1,10 +1,11 @@
 ﻿using SD.Common.Core.Requests;
 using SD.Common.Core.Types;
 using System.Linq.Expressions;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal class WatchingService(CosmosMainRepository repo)
+    internal class WatchingService(IMainRepository repo)
     {
         public async Task<WatchingList?> Get(string userId, CancellationToken cancellationToken)
         {

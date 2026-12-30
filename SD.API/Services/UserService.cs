@@ -2,10 +2,11 @@
 using Clerk.BackendAPI.Models.Operations;
 using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
+using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal class UserService(CosmosMainRepository repo, LoginService loginService, EventService eventService, EmailService emailService)
+    internal class UserService(IMainRepository repo, LoginService loginService, EventService eventService, EmailService emailService)
     {
         public async Task<AuthPrincipal?> GetPrincipal(string? userId, CancellationToken cancellationToken)
         {
