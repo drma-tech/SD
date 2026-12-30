@@ -2,13 +2,18 @@ using Clerk.BackendAPI;
 using Clerk.BackendAPI.Utils;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
+using Microsoft.Azure.Functions.Worker;
+using Microsoft.Azure.Functions.Worker.Http;
+using System.Security.Claims;
 using SD.API.Core;
 using SD.API.Tests.Fakes;
 using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 using Stripe;
 using System.Net;
+using System.Security.Cryptography;
 using System.Text;
+using System.Text.Json;
 
 namespace SD.API.Tests.Services;
 
@@ -301,6 +306,171 @@ public class WebhookServiceTests
         await Assert.ThrowsAsync<StripeException>(() => _service.StripeWebhook(_clerk, null!, "{}", null, signature, CancellationToken.None));
     }
 
+
+    [TestCase("active", true, false)]
+    [TestCase("trialing", true, false)]
+    [TestCase("canceled", false, true)]
+    public async Task StripeWebhook_UpdatesSubscriptionAndSyncsClerk_WhenSubscriptionStatusChanges(
+        string status,
+        bool expectedActive,
+        bool expectedDeleteSelfEnabled)
+    {
+        const string userId = "user-stripe-subscription";
+        const string subscriptionId = "sub-stripe-subscription";
+
+        await SeedStripeSubscription(userId, subscriptionId);
+
+        var subscription = new
+        {
+            id = subscriptionId,
+            @object = "subscription",
+            status,
+            metadata = new Dictionary<string, string>
+            {
+                ["app"] = "sd",
+                ["userId"] = userId
+            },
+            items = new
+            {
+                @object = "list",
+                data = new[]
+                {
+                    new
+                    {
+                        id = "si-stripe-subscription",
+                        @object = "subscription_item",
+                        price = new
+                        {
+                            id = "price-stripe-subscription",
+                            @object = "price",
+                            metadata = new Dictionary<string, string> { ["cycle"] = "Yearly" }
+                        }
+                    }
+                }
+            }
+        };
+
+        await ProcessStripeWebhook("customer.subscription.updated", subscription);
+
+        var principal = await ReadPrincipal(userId);
+        var updatedSubscription = principal.Subscriptions.Single();
+
+        Assert.That(updatedSubscription.Active, Is.EqualTo(expectedActive));
+        Assert.That(updatedSubscription.Cycle, Is.EqualTo(AccountCycle.Yearly));
+        Assert.That(_clerkHttpClient.Requests.Single().Body, Does.Contain(expectedDeleteSelfEnabled ? "true" : "false"));
+    }
+
+    [Test]
+    public async Task StripeWebhook_IgnoresSubscriptionForAnotherApp()
+    {
+        const string userId = "user-other-app";
+        const string subscriptionId = "sub-other-app";
+
+        await SeedStripeSubscription(userId, subscriptionId);
+
+        var subscription = new
+        {
+            id = subscriptionId,
+            @object = "subscription",
+            status = "canceled",
+            metadata = new Dictionary<string, string>
+            {
+                ["app"] = "another-app",
+                ["userId"] = userId
+            }
+        };
+
+        await ProcessStripeWebhook("customer.subscription.deleted", subscription);
+
+        var principal = await ReadPrincipal(userId);
+
+        Assert.That(principal.Subscriptions.Single().Active, Is.True);
+        Assert.That(_clerkHttpClient.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task StripeWebhook_ThrowsInvestigationException_WhenSubscriptionUserIdMetadataIsMissing()
+    {
+        var subscription = new
+        {
+            id = "sub-without-user",
+            @object = "subscription",
+            status = "active",
+            metadata = new Dictionary<string, string> { ["app"] = "sd" }
+        };
+
+        await Assert.ThrowsAsync<InvestigationException>(() =>
+            ProcessStripeWebhook("customer.subscription.created", subscription));
+
+        Assert.That(_clerkHttpClient.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task StripeWebhook_ThrowsInvestigationException_WhenSubscriptionPrincipalDoesNotExist()
+    {
+        var subscription = new
+        {
+            id = "sub-without-principal",
+            @object = "subscription",
+            status = "active",
+            metadata = new Dictionary<string, string>
+            {
+                ["app"] = "sd",
+                ["userId"] = "missing-user"
+            }
+        };
+
+        await Assert.ThrowsAsync<InvestigationException>(() =>
+            ProcessStripeWebhook("customer.subscription.created", subscription));
+
+        Assert.That(_clerkHttpClient.Requests, Is.Empty);
+    }
+
+    [TestCase(true)]
+    [TestCase(false)]
+    public async Task StripeWebhook_ClearsStripeCustomerId_WhenCustomerIsDeleted(bool includeUserIdMetadata)
+    {
+        const string userId = "user-stripe-customer";
+        const string customerId = "cus-stripe-customer";
+
+        var principal = new AuthPrincipal(userId) { StripeCustomerId = customerId };
+        await _mainRepository.UpsertItemAsync(principal);
+
+        var metadata = new Dictionary<string, string> { ["app"] = "sd" };
+        if (includeUserIdMetadata)
+        {
+            metadata["userId"] = userId;
+        }
+
+        var customer = new
+        {
+            id = customerId,
+            @object = "customer",
+            metadata
+        };
+
+        await ProcessStripeWebhook("customer.deleted", customer);
+
+        var updatedPrincipal = await ReadPrincipal(userId);
+
+        Assert.That(updatedPrincipal.StripeCustomerId, Is.Null);
+        Assert.That(_clerkHttpClient.Requests, Is.Empty);
+    }
+
+    [Test]
+    public async Task StripeWebhook_ThrowsInvestigationException_WhenDeletedCustomerCannotBeMatched()
+    {
+        var customer = new
+        {
+            id = "cus-unknown",
+            @object = "customer",
+            metadata = new Dictionary<string, string> { ["app"] = "sd" }
+        };
+
+        await Assert.ThrowsAsync<InvestigationException>(() =>
+            ProcessStripeWebhook("customer.deleted", customer));
+    }
+
     [TestCase(false)]
     [TestCase(true)]
     public async Task UserjotWebhook_ThrowsInvalidOperationException_WhenConfigurationIsIncomplete(bool configurationExists)
@@ -314,6 +484,52 @@ public class WebhookServiceTests
         }
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
+    }
+
+
+    private async Task SeedStripeSubscription(string userId, string subscriptionId)
+    {
+        var principal = new AuthPrincipal(userId);
+        principal.Subscriptions.Add(new AuthSubscription
+        {
+            SubscriptionId = subscriptionId,
+            Provider = PaymentProvider.Stripe,
+            Product = AccountProduct.Premium,
+            Cycle = AccountCycle.Monthly,
+            Active = true
+        });
+
+        await _mainRepository.UpsertItemAsync(principal);
+    }
+
+    private Task ProcessStripeWebhook(string eventType, object dataObject)
+    {
+        const string signingSecret = "whsec_test";
+        ApiStartup.Configurations.Stripe = new Core.Stripe { SigningSecret = signingSecret };
+
+        var body = JsonSerializer.Serialize(new
+        {
+            id = "evt_test",
+            @object = "event",
+            api_version = "2025-04-30.basil",
+            created = DateTimeOffset.UtcNow.ToUnixTimeSeconds(),
+            type = eventType,
+            data = new { @object = dataObject }
+        });
+
+        var timestamp = DateTimeOffset.UtcNow.ToUnixTimeSeconds();
+        var signedPayload = $"{timestamp}.{body}";
+        var signature = Convert.ToHexString(
+            HMACSHA256.HashData(Encoding.UTF8.GetBytes(signingSecret), Encoding.UTF8.GetBytes(signedPayload)))
+            .ToLowerInvariant();
+
+        return _service.StripeWebhook(
+            _clerk,
+            new HttpResponseFactory(new FakeHttpRequestData()),
+            body,
+            "127.0.0.1",
+            [$"t={timestamp},v1={signature}"],
+            CancellationToken.None);
     }
 
     private async Task SeedAppleSubscription(
@@ -387,6 +603,40 @@ public class WebhookServiceTests
     private static DateTimeOffset ToAppleDate(DateTimeOffset value)
     {
         return DateTimeOffset.FromUnixTimeMilliseconds(value.ToUnixTimeMilliseconds());
+    }
+
+
+    private sealed class FakeHttpRequestData : HttpRequestData
+    {
+        public FakeHttpRequestData() : base(null!)
+        {
+        }
+
+        public override FunctionContext FunctionContext => null!;
+        public override Stream Body => Stream.Null;
+        public override IReadOnlyCollection<IHttpCookie> Cookies => [];
+        public override HttpHeadersCollection Headers { get; } = new();
+        public override Uri Url => new("https://localhost");
+        public override IEnumerable<ClaimsIdentity> Identities => [];
+        public override string Method => "POST";
+
+        public override HttpResponseData CreateResponse()
+        {
+            return new FakeHttpResponseData();
+        }
+    }
+
+    private sealed class FakeHttpResponseData : HttpResponseData
+    {
+        public FakeHttpResponseData() : base(null!)
+        {
+        }
+
+        public override FunctionContext FunctionContext => null!;
+        public override HttpStatusCode StatusCode { get; set; }
+        public override HttpHeadersCollection Headers { get; } = new();
+        public override HttpCookies Cookies => null!;
+        public override Stream Body { get; set; } = new MemoryStream();
     }
 
     private sealed class FakeAppleJwtDecoder : IAppleJwtDecoder
