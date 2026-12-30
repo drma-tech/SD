@@ -4,7 +4,7 @@ using System.Net;
 
 namespace SD.API.Functions.Anonymous;
 
-public class ExternalFunction(IHttpClientFactory factory)
+internal class ExternalFunction(IHttpClientFactory factory)
 {
     [Function("External")]
     public async Task<HttpResponseData> External(

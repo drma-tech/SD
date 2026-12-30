@@ -6,7 +6,7 @@ using System.Net;
 
 namespace SD.API.Functions.Anonymous;
 
-public class PaymentPublicFunction
+internal class PaymentPublicFunction
 {
     [Function("PaymentConfigurations")]
     public static PaymentConfigurations PaymentConfigurations(

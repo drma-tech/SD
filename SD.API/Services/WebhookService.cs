@@ -8,11 +8,10 @@ using System.Net;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
-using SD.API.Repository;
 
 namespace SD.API.Services
 {
-    internal partial class WebhookService(IHostEnvironment hostEnvironment, 
+    internal partial class WebhookService(IHostEnvironment hostEnvironment,
         IMainRepository repo, EventService eventService,
         UserService userService, LoginService loginService)
     {

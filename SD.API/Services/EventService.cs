@@ -1,6 +1,5 @@
 ﻿using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
-using SD.API.Repository;
 
 namespace SD.API.Services
 {

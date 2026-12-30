@@ -1,10 +1,8 @@
 ﻿using Microsoft.Azure.Cosmos.Linq;
-using SD.API.Repository.Core;
 using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 using SD.Common.Models.List.Tmdb;
 using System.Globalization;
-using SD.API.Repository;
 
 namespace SD.API.Services
 {

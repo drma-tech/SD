@@ -1,6 +1,5 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
 
 namespace SD.API.Functions.Auth;

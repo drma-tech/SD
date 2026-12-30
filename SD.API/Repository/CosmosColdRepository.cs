@@ -1,7 +1,6 @@
 ﻿using Microsoft.Azure.Cosmos;
 using Microsoft.Azure.Cosmos.Linq;
 using Microsoft.Extensions.Logging;
-using SD.API.Repository.Core;
 using SD.Common.Core.Types;
 using System.Linq.Expressions;
 
@@ -9,7 +8,7 @@ namespace SD.API.Repository;
 
 /// <summary>
 /// high writing / low reading (by ID)
-/// 
+///
 /// "includedPaths": [ { "path": "/type/?" } ]
 /// </summary>
 /// <param name="client"></param>

@@ -1,6 +1,5 @@
 ﻿using SD.Common.Core.Requests;
 using SD.Common.Core.Types;
-using SD.API.Repository;
 
 namespace SD.API.Services
 {

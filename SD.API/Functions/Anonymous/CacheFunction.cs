@@ -1,18 +1,6 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
-using Microsoft.Extensions.Caching.Distributed;
-using SD.API.Core.Scraping;
-using SD.Common.Models.Franchise;
-using SD.Common.Models.List;
-using SD.Common.Models.List.Imdb;
-using SD.Common.Models.List.Tmdb;
-using SD.Common.Models.News;
-using SD.Common.Models.Popular;
-using SD.Common.Models.Reviews;
-using SD.Common.Models.Trailers;
 using System.Globalization;
-using System.Text.Json;
-using System.Text.RegularExpressions;
 
 namespace SD.API.Functions.Anonymous;
 
