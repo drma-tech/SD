@@ -5,7 +5,6 @@ using Microsoft.Extensions.Hosting;
 using SD.API.Core;
 using SD.API.Tests.Fakes;
 using SD.Common.Core.Types;
-using SD.Common.Enums;
 using SD.Common.Models.Auth;
 using Stripe;
 using System.Net;
@@ -115,7 +114,7 @@ public class WebhookServiceTests
         Assert.That(updatedPrincipal, Is.Not.Null);
 
         var updatedSubscription = updatedPrincipal!.Subscriptions.Single();
-        Assert.That(updatedSubscription.ExpiresDate, Is.EqualTo(expiresDate));
+        Assert.That(updatedSubscription.ExpiresDate, Is.EqualTo(DateTimeOffset.FromUnixTimeMilliseconds(expiresDate.ToUnixTimeMilliseconds())));
         Assert.That(updatedSubscription.Cycle, Is.EqualTo(AccountCycle.Yearly));
 
         var clerkRequest = _clerkHttpClient.Requests.Single();

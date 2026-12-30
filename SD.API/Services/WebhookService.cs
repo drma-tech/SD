@@ -1,7 +1,6 @@
 using Clerk.BackendAPI;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Hosting;
-using SD.API.Core;
 using SD.API.Core.Models;
 using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
