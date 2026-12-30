@@ -13,7 +13,7 @@ namespace SD.API.Services
         private const string APP = "app";
         private const string USERID = "userId";
 
-        private static async Task SyncClerkAccountDeletionAsync(string userId, bool isPremium)
+        private async Task SyncClerkAccountDeletionAsync(string userId, bool isPremium)
         {
             var secretKey = ApiStartup.Configurations.ClerkAuth?.SecretKey ?? throw new InvalidOperationException("Clerk SecretKey is not configured");
 
