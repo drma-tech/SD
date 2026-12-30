@@ -56,14 +56,14 @@ namespace SD.API.Services
             await SyncClerkAccountDeletionAsync(client.UserId ?? throw new InvestigationException("Apple subscription user id is missing"), client.GetActiveSubscription() is not null);
         }
 
-        public async Task<HttpResponseData> StripeWebhook(HttpRequestData req, string body, string? ip, IEnumerable<string>? signature, CancellationToken cancellationToken)
+        public async Task<HttpResponseData> StripeWebhook(IHttpResponseFactory factory, string body, string? ip, IEnumerable<string>? signature, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(signature?.First())) throw new InvestigationException("Stripe signature missing");
             var stripeEvent = Stripe.EventUtility.ConstructEvent(body, signature?.First(), ApiStartup.Configurations.Stripe?.SigningSecret ?? throw new InvestigationException("Stripe SigningSecret not configured"), throwOnApiVersionMismatch: false);
 
             if (stripeEvent.Type.StartsWith("customer.subscription", StringComparison.OrdinalIgnoreCase)) //created, updated, deleted, paused, resumed, trial_will_end, pending_update_applied, pending_update_expired
             {
-                (bool success, HttpResponseData? value) = await ProcessCustomerSubscription(req, stripeEvent, ip, cancellationToken);
+                (bool success, HttpResponseData? value) = await ProcessCustomerSubscription(factory, stripeEvent, ip, cancellationToken);
 
                 if (!success)
                 {
@@ -72,7 +72,7 @@ namespace SD.API.Services
             }
             else if (string.Equals(stripeEvent.Type, "customer.deleted", StringComparison.OrdinalIgnoreCase))
             {
-                (bool success, HttpResponseData? value) = await ProcessCustomerDeleted(req, stripeEvent, cancellationToken);
+                (bool success, HttpResponseData? value) = await ProcessCustomerDeleted(factory, stripeEvent, cancellationToken);
 
                 if (!success)
                 {
@@ -80,10 +80,10 @@ namespace SD.API.Services
                 }
             }
 
-            return await req.CreateResponse(HttpStatusCode.OK, "webhook received", cancellationToken);
+            return await factory.CreateResponse(HttpStatusCode.OK, "webhook received", cancellationToken);
         }
 
-        public async Task<HttpResponseData> ClerkWebhook(HttpRequestData req, string body, string id, string timestamp, string signature, CancellationToken cancellationToken)
+        public async Task<HttpResponseData> ClerkWebhook(IHttpResponseFactory factory, string body, string id, string timestamp, string signature, CancellationToken cancellationToken)
         {
             var signingSecret = ApiStartup.Configurations.ClerkAuth?.SigningSecret ?? throw new InvalidOperationException("Clerk Signing secret is not configured");
 
@@ -97,7 +97,7 @@ namespace SD.API.Services
             }
             catch (WebhookVerificationException)
             {
-                return await req.CreateResponse(HttpStatusCode.Unauthorized, "Invalid webhook signature", cancellationToken);
+                return await factory.CreateResponse(HttpStatusCode.Unauthorized, "Invalid webhook signature", cancellationToken);
             }
 
             var obj = JsonSerializer.Deserialize<ClerkWebhook>(body);
@@ -109,10 +109,10 @@ namespace SD.API.Services
                 await loginService.DeleteLogins(obj.data.id);
             }
 
-            return await req.CreateResponse(HttpStatusCode.OK, "webhook received", cancellationToken);
+            return await factory.CreateResponse(HttpStatusCode.OK, "webhook received", cancellationToken);
         }
 
-        public async Task<HttpResponseData> UserjotWebhook(HttpRequestData req, string userId, string userEmail, CancellationToken cancellationToken)
+        public async Task<HttpResponseData> UserjotWebhook(IHttpResponseFactory factory, string userId, string userEmail, CancellationToken cancellationToken)
         {
             var projectId = ApiStartup.Configurations.UserJot?.ProjectId;
             var secret = ApiStartup.Configurations.UserJot?.Secret;
@@ -141,7 +141,7 @@ namespace SD.API.Services
             var signature = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.ASCII.GetBytes(signingInput));
             var token = $"{signingInput}.{ExtensionMethods.SimpleEncrypt(signature)}";
 
-            var response = req.CreateResponse(HttpStatusCode.OK);
+            var response = await factory.CreateResponse(HttpStatusCode.OK, message: null, cancellationToken);
             response.Headers.Add("Cache-Control", "no-store");
             response.Headers.Add("Pragma", "no-cache");
             await response.WriteAsJsonAsync(new { token }, cancellationToken);

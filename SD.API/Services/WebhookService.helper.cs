@@ -28,12 +28,12 @@ namespace SD.API.Services
             );
         }
 
-        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerSubscription(HttpRequestData req, Stripe.Event stripeEvent, string? ip, CancellationToken cancellationToken)
+        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerSubscription(IHttpResponseFactory factory, Stripe.Event stripeEvent, string? ip, CancellationToken cancellationToken)
         {
             if (stripeEvent.Data.Object is not Stripe.Subscription obj || obj.Id.Empty()) throw new InvestigationException("stripe subscription not available");
 
             if (!obj.Metadata.TryGetValue(APP, out var app) || !string.Equals(app, APP_CODE, StringComparison.OrdinalIgnoreCase))
-                return (success: false, value: await req.CreateResponse(HttpStatusCode.OK, $"webhook ignored -> app={app ?? "null"}", cancellationToken));
+                return (success: false, value: await factory.CreateResponse(HttpStatusCode.OK, $"webhook ignored -> app={app ?? "null"}", cancellationToken));
 
             if (!obj.Metadata.TryGetValue(USERID, out var userId) || userId.Empty())
                 throw new InvestigationException("userId metadata missing in session");
@@ -61,12 +61,12 @@ namespace SD.API.Services
             return (success: true, value: null);
         }
 
-        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerDeleted(HttpRequestData req, Stripe.Event stripeEvent, CancellationToken cancellationToken)
+        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerDeleted(IHttpResponseFactory factory, Stripe.Event stripeEvent, CancellationToken cancellationToken)
         {
             if (stripeEvent.Data.Object is not Stripe.Customer obj || obj.Id.Empty()) throw new InvestigationException("stripe customer not available");
 
             if (!obj.Metadata.TryGetValue("app", out var app) || !string.Equals(app, APP_CODE, StringComparison.OrdinalIgnoreCase))
-                return (success: false, value: await req.CreateResponse(HttpStatusCode.OK, $"webhook ignored -> app={app ?? "null"}", cancellationToken));
+                return (success: false, value: await factory.CreateResponse(HttpStatusCode.OK, $"webhook ignored -> app={app ?? "null"}", cancellationToken));
 
             if (!obj.Metadata.TryGetValue(USERID, out var userId) || userId.Empty())
             {
@@ -79,7 +79,7 @@ namespace SD.API.Services
                     item.StripeCustomerId = null;
                     await repo.UpsertItemAsync(item);
 
-                    return (success: false, value: await req.CreateResponse(HttpStatusCode.OK, "userId metadata missing", cancellationToken));
+                    return (success: false, value: await factory.CreateResponse(HttpStatusCode.OK, "userId metadata missing", cancellationToken));
                 }
 
                 throw new InvestigationException("stripe customer id not available");

@@ -19,7 +19,7 @@ internal class UserWebhookFunction(WebhookService webhookService)
             return await req.CreateResponse(HttpStatusCode.Unauthorized, "Missing Svix headers", cancellationToken);
         }
 
-        return await webhookService.ClerkWebhook(req, json, idValues.First(), timestampValues.First(), signatureValues.First(), cancellationToken);
+        return await webhookService.ClerkWebhook(new HttpResponseFactory(req), json, idValues.First(), timestampValues.First(), signatureValues.First(), cancellationToken);
     }
 
     [Function("UserJotSignedIdentity")]
@@ -29,6 +29,6 @@ internal class UserWebhookFunction(WebhookService webhookService)
         var userId = await req.GetUserIdAsync();
         var userEmail = await req.GetUserEmailAsync();
 
-        return await webhookService.UserjotWebhook(req, userId, userEmail, cancellationToken);
+        return await webhookService.UserjotWebhook(new HttpResponseFactory(req), userId, userEmail, cancellationToken);
     }
 }

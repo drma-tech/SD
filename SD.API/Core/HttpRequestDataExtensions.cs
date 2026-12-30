@@ -32,7 +32,7 @@ public static class HttpRequestDataExtensions
         return await JsonSerializer.DeserializeAsync<T>(req.Body, cancellationToken: cancellationToken);
     }
 
-    public static async Task<HttpResponseData> CreateResponse<T>(this HttpRequestData req, T? doc, TtlCache? maxAge, CacheMode mode, CancellationToken cancellationToken) 
+    public static async Task<HttpResponseData> CreateResponse<T>(this HttpRequestData req, T? doc, TtlCache? maxAge, CacheMode mode, CancellationToken cancellationToken)
         where T : CosmosDocument
     {
         var response = req.CreateResponse();

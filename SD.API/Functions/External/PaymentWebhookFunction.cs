@@ -25,6 +25,6 @@ internal class PaymentWebhookFunction(WebhookService webhookService)
 
         req.Headers.TryGetValues("Stripe-Signature", out var Signature);
 
-        return await webhookService.StripeWebhook(req, body, ip, Signature, cancellationToken);
+        return await webhookService.StripeWebhook(new HttpResponseFactory(req), body, ip, Signature, cancellationToken);
     }
 }
