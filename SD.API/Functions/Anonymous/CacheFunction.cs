@@ -25,7 +25,7 @@ internal class CacheFunction(CacheService cacheService)
         var mode = req.GetQueryParameter("mode", allowedValues: ["compact", "full"]);
         var category = req.GetQueryParameter("category", allowedValues: ["movie", "tv"]);
 
-        var doc = cacheService.GetNewsCache(mode, category, cancellationToken);
+        var doc = await cacheService.GetNewsCache(mode, category, cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.HalfDay, CacheMode.Public, cancellationToken);
     }
@@ -36,7 +36,7 @@ internal class CacheFunction(CacheService cacheService)
     {
         var mode = req.GetQueryParameter("mode", allowedValues: ["compact", "full"]);
 
-        var doc = cacheService.GetTrailersCache(mode, cancellationToken);
+        var doc = await cacheService.GetTrailersCache(mode, cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.SixHours, CacheMode.Public, cancellationToken);
     }
@@ -48,7 +48,7 @@ internal class CacheFunction(CacheService cacheService)
         var type = req.GetQueryParameter("type", allowedValues: ["movies", "tv"]);
         var mode = req.GetQueryParameter("mode", allowedValues: ["compact", "full"]);
 
-        var doc = cacheService.GetPopularCache(type, mode, cancellationToken);
+        var doc = await cacheService.GetPopularCache(type, mode, cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.TwoDays, CacheMode.Public, cancellationToken);
     }
@@ -69,7 +69,7 @@ internal class CacheFunction(CacheService cacheService)
 
         if (releaseDate > DateTime.Now.AddDays(-7)) return null; //don't get ratings for new releases (first week of launch)
 
-        var doc = cacheService.GetRatingsCache(id, tmdbId, tmdbRating, releaseDate, typeEnum, cancellationToken);
+        var doc = await cacheService.GetRatingsCache(id, tmdbId, tmdbRating, releaseDate, typeEnum, cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.OneDay, CacheMode.Public, cancellationToken);
     }
@@ -84,7 +84,7 @@ internal class CacheFunction(CacheService cacheService)
 
         if (releaseDate > DateTime.Now.AddDays(-14)) return null; //don't get reviews for new releases (first two weeks of launch)
 
-        var doc = cacheService.GetReviewsCache(id, releaseDate, cancellationToken);
+        var doc = await cacheService.GetReviewsCache(id, releaseDate, cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.OneWeek, CacheMode.Public, cancellationToken);
     }
@@ -93,7 +93,7 @@ internal class CacheFunction(CacheService cacheService)
     public async Task<HttpResponseData?> CacheFranchise(
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Get, Route = "public/cache/franchise")] HttpRequestData req, CancellationToken cancellationToken)
     {
-        var doc = cacheService.GetFranchiseCache(cancellationToken);
+        var doc = await cacheService.GetFranchiseCache(cancellationToken);
 
         return await req.CreateResponse(doc, TtlCache.OneWeek, CacheMode.Public, cancellationToken);
     }
