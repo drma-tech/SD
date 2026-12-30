@@ -141,15 +141,12 @@ namespace SD.API.Services
             var signature = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.ASCII.GetBytes(signingInput));
             var token = $"{signingInput}.{ExtensionMethods.SimpleEncrypt(signature)}";
 
-            return await factory.CreateJsonResponse(
-                HttpStatusCode.OK,
-                new { token },
-                new Dictionary<string, string>
+            return await factory.CreateJsonResponse(HttpStatusCode.OK, new { token },
+                new Dictionary<string, string>(StringComparer.Ordinal)
                 {
                     ["Cache-Control"] = "no-store",
-                    ["Pragma"] = "no-cache"
-                },
-                cancellationToken);
+                    ["Pragma"] = "no-cache",
+                }, cancellationToken);
         }
     }
 }
