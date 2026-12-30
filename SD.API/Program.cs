@@ -1,5 +1,3 @@
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
 using Microsoft.Azure.Cosmos;
 using Microsoft.Extensions.Configuration;
 using Microsoft.Extensions.DependencyInjection;
@@ -10,7 +8,6 @@ using Polly.Extensions.Http;
 using Stripe;
 using System.Globalization;
 using System.Net;
-using System.Threading.RateLimiting;
 
 SentrySdk.Init(options =>
 {
@@ -117,19 +114,6 @@ static void ConfigureServices(IServiceCollection services)
         services.AddSingleton<WebhookService>();
 
         services.AddDistributedMemoryCache();
-
-        services.AddRateLimiter(options =>
-        {
-            options.GlobalLimiter = PartitionedRateLimiter.Create<HttpContext, string>(httpContext =>
-            {
-                var ipAddress = httpContext.Connection.RemoteIpAddress?.ToString() ?? "unknown";
-                return RateLimitPartition.GetFixedWindowLimiter(ipAddress, _ => new FixedWindowRateLimiterOptions
-                {
-                    PermitLimit = 100,
-                    Window = TimeSpan.FromMinutes(1),
-                });
-            });
-        });
     }
     catch (Exception ex)
     {
