@@ -2,6 +2,7 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using SD.API.Core;
 using SD.API.Tests.Fakes;
+using Stripe;
 
 namespace SD.API.Tests.Services;
 
@@ -19,7 +20,7 @@ public class WebhookServiceTests
         var coldRepository = new FakeColdRepository();
 
         var loginService = new LoginService(coldRepository);
-        var eventService = new EventService(coldRepository);
+        var eventService = new API.Services.EventService(coldRepository);
         var emailService = new EmailService(new StubHttpClientFactory());
         var userService = new UserService(mainRepository, loginService, eventService, emailService);
 
@@ -65,7 +66,7 @@ public class WebhookServiceTests
     [Test]
     public async Task StripeWebhook_ThrowsStripeException_WhenSignatureIsInvalid()
     {
-        ApiStartup.Configurations.Stripe = new SD.API.Core.Stripe
+        ApiStartup.Configurations.Stripe = new Core.Stripe
         {
             SigningSecret = "whsec_test"
         };
@@ -75,7 +76,7 @@ public class WebhookServiceTests
             $"t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()},v1=invalid"
         };
 
-        await Assert.ThrowsAsync<global::Stripe.StripeException>(() => _service.StripeWebhook(null!, "{}", null, signature, CancellationToken.None));
+        await Assert.ThrowsAsync<StripeException>(() => _service.StripeWebhook(null!, "{}", null, signature, CancellationToken.None));
     }
 
     [Test]
