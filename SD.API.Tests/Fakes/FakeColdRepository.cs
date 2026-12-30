@@ -5,11 +5,7 @@ namespace SD.API.Tests.Fakes;
 
 public sealed class FakeColdRepository : InMemoryRepository<ColdDocument, ColdIdentity>, IColdRepository
 {
-    public Task<IReadOnlyCollection<T>> Query<T>(
-        ColdType type,
-        Expression<Func<T, bool>>? predicate,
-        Func<IQueryable<T>, IQueryable<T>>? transform,
-        CancellationToken cancellationToken)
+    public Task<IReadOnlyCollection<T>> Query<T>(ColdType type, Expression<Func<T, bool>>? predicate, Func<IQueryable<T>, IQueryable<T>>? transform, CancellationToken cancellationToken)
         where T : ColdDocument
     {
         cancellationToken.ThrowIfCancellationRequested();

@@ -18,7 +18,7 @@ public static class ExtensionMethods
 
     public static bool Empty([NotNullWhen(false)] this string? value)
     {
-        return string.IsNullOrEmpty(value);
+        return string.IsNullOrWhiteSpace(value);
     }
 
     public static bool NotEmpty<TSource>(this IEnumerable<TSource> source)
@@ -28,7 +28,7 @@ public static class ExtensionMethods
 
     public static bool NotEmpty([NotNullWhen(true)] this string? value)
     {
-        return !string.IsNullOrEmpty(value);
+        return !string.IsNullOrWhiteSpace(value);
     }
 
     public static string? Truncate(this string? value, int maxLength, string truncationSuffix = "…")

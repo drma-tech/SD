@@ -6,7 +6,6 @@ using SD.Common.Models.Franchise;
 using SD.Common.Models.List;
 using SD.Common.Models.List.Imdb;
 using SD.Common.Models.News;
-using SD.Common.Models.Popular;
 using SD.Common.Models.Reviews;
 using SD.Common.Models.Trailers;
 using System.Net;

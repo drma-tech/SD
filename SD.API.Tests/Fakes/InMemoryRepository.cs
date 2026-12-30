@@ -13,8 +13,7 @@ public abstract class InMemoryRepository<TData, TId>
     {
         cancellationToken.ThrowIfCancellationRequested();
 
-        return Task.FromResult(
-            _items.TryGetValue(id.Id, out var item) ? item as T : null);
+        return Task.FromResult(_items.TryGetValue(id.Id, out var item) ? item as T : null);
     }
 
     public Task<T> CreateItemAsync<T>(T item)

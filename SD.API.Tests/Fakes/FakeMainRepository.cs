@@ -5,11 +5,7 @@ namespace SD.API.Tests.Fakes;
 
 public sealed class FakeMainRepository : InMemoryRepository<MainDocument, MainIdentity>, IMainRepository
 {
-    public Task<IReadOnlyCollection<T>> Query<T>(
-        MainType type,
-        Expression<Func<T, bool>>? predicate,
-        Func<IQueryable<T>, IQueryable<T>>? transform,
-        CancellationToken cancellationToken)
+    public Task<IReadOnlyCollection<T>> Query<T>(MainType type, Expression<Func<T, bool>>? predicate, Func<IQueryable<T>, IQueryable<T>>? transform, CancellationToken cancellationToken)
         where T : MainDocument
     {
         cancellationToken.ThrowIfCancellationRequested();
