@@ -1,4 +1,4 @@
-﻿using Microsoft.Azure.Functions.Worker.Http;
+using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Hosting;
 using SD.API.Core.Models;
 using SD.Common.Core.Types;
@@ -141,11 +141,15 @@ namespace SD.API.Services
             var signature = HMACSHA256.HashData(Encoding.UTF8.GetBytes(secret), Encoding.ASCII.GetBytes(signingInput));
             var token = $"{signingInput}.{ExtensionMethods.SimpleEncrypt(signature)}";
 
-            var response = await factory.CreateResponse(HttpStatusCode.OK, message: null, cancellationToken);
-            response.Headers.Add("Cache-Control", "no-store");
-            response.Headers.Add("Pragma", "no-cache");
-            await response.WriteAsJsonAsync(new { token }, cancellationToken);
-            return response;
+            return await factory.CreateJsonResponse(
+                HttpStatusCode.OK,
+                new { token },
+                new Dictionary<string, string>
+                {
+                    ["Cache-Control"] = "no-store",
+                    ["Pragma"] = "no-cache"
+                },
+                cancellationToken);
         }
     }
 }
