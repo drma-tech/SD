@@ -19,6 +19,12 @@ public class CacheServiceTests
 {
     private const string NewsKey = "news_compact_movie";
 
+    [SetUp]
+    public void SetUp()
+    {
+        ApiStartup.Configurations = new Configurations();
+    }
+
     [Test]
     public async Task GetNewsCache_CreatesAndPersistsDocument_WhenNoCacheExists()
     {
