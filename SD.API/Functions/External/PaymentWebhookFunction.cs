@@ -20,10 +20,11 @@ internal class PaymentWebhookFunction(WebhookService webhookService)
     public async Task<HttpResponseData> PostStripeWebhook(
         [HttpTrigger(AuthorizationLevel.Anonymous, Method.Post, Route = "public/stripe/webhook")] HttpRequestData req, CancellationToken cancellationToken)
     {
+        var ip = req.GetUserIP(includePort: true);
         var body = await new StreamReader(req.Body).ReadToEndAsync(cancellationToken);
 
         req.Headers.TryGetValues("Stripe-Signature", out var Signature);
 
-        return await webhookService.StripeWebhook(req, body, Signature, cancellationToken);
+        return await webhookService.StripeWebhook(req, body, ip, Signature, cancellationToken);
     }
 }

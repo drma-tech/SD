@@ -1,5 +1,6 @@
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
+using System.Net;
 
 namespace SD.API.Functions.External;
 
@@ -11,7 +12,14 @@ internal class UserWebhookFunction(WebhookService webhookService)
     {
         var json = await new StreamReader(req.Body).ReadToEndAsync(cancellationToken);
 
-        return await webhookService.ClerkWebhook(req, json, cancellationToken);
+        if (!req.Headers.TryGetValues("svix-id", out var idValues) 
+            || !req.Headers.TryGetValues("svix-timestamp", out var timestampValues) 
+            || !req.Headers.TryGetValues("svix-signature", out var signatureValues))
+        {
+            return await req.CreateResponse(HttpStatusCode.Unauthorized, "Missing Svix headers", cancellationToken);
+        }
+
+        return await webhookService.ClerkWebhook(req, json, idValues.First(), timestampValues.First(), signatureValues.First(), cancellationToken);
     }
 
     [Function("UserJotSignedIdentity")]

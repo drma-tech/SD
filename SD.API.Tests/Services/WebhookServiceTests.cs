@@ -23,56 +23,47 @@ public class WebhookServiceTests
         var emailService = new EmailService(new StubHttpClientFactory());
         var userService = new UserService(mainRepository, loginService, eventService, emailService);
 
-        _service = new WebhookService(
-            new StubHostEnvironment(),
-            mainRepository,
-            eventService,
-            userService,
-            loginService);
+        _service = new WebhookService(new StubHostEnvironment(), mainRepository, eventService, userService, loginService);
     }
 
     [Test]
-    public void AppleWebhook_ThrowsInvestigationException_WhenSignedPayloadIsMissing()
+    public async Task AppleWebhook_ThrowsInvestigationException_WhenSignedPayloadIsMissing()
     {
         var body = new Dictionary<string, string>();
 
-        Assert.ThrowsAsync<InvestigationException>(
-            () => _service.AppleWebhook(body, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(body, null, CancellationToken.None));
     }
 
     [Test]
-    public void AppleWebhook_ThrowsInvestigationException_WhenAppleConfigurationIsMissing()
+    public async Task AppleWebhook_ThrowsInvestigationException_WhenAppleConfigurationIsMissing()
     {
         var body = new Dictionary<string, string>
         {
             ["signedPayload"] = "invalid-payload"
         };
 
-        Assert.ThrowsAsync<InvestigationException>(
-            () => _service.AppleWebhook(body, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(body, null, CancellationToken.None));
     }
 
     [Test]
-    public void StripeWebhook_ThrowsInvestigationException_WhenSignatureIsMissing()
+    public async Task StripeWebhook_ThrowsInvestigationException_WhenSignatureIsMissing()
     {
-        Assert.ThrowsAsync<InvestigationException>(
-            () => _service.StripeWebhook(null!, "{}", null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", null, CancellationToken.None));
     }
 
     [Test]
-    public void StripeWebhook_ThrowsInvestigationException_WhenSigningSecretIsMissing()
+    public async Task StripeWebhook_ThrowsInvestigationException_WhenSigningSecretIsMissing()
     {
         var signature = new[]
         {
             $"t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()},v1=invalid"
         };
 
-        Assert.ThrowsAsync<InvestigationException>(
-            () => _service.StripeWebhook(null!, "{}", signature, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", signature, CancellationToken.None));
     }
 
     [Test]
-    public void StripeWebhook_ThrowsStripeException_WhenSignatureIsInvalid()
+    public async Task StripeWebhook_ThrowsStripeException_WhenSignatureIsInvalid()
     {
         ApiStartup.Configurations.Stripe = new SD.API.Core.Stripe
         {
@@ -84,27 +75,24 @@ public class WebhookServiceTests
             $"t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()},v1=invalid"
         };
 
-        Assert.ThrowsAsync<global::Stripe.StripeException>(
-            () => _service.StripeWebhook(null!, "{}", signature, CancellationToken.None));
+        await Assert.ThrowsAsync<global::Stripe.StripeException>(() => _service.StripeWebhook(null!, "{}", signature, CancellationToken.None));
     }
 
     [Test]
-    public void UserjotWebhook_ThrowsInvalidOperationException_WhenConfigurationIsMissing()
+    public async Task UserjotWebhook_ThrowsInvalidOperationException_WhenConfigurationIsMissing()
     {
-        Assert.ThrowsAsync<InvalidOperationException>(
-            () => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
     }
 
     [Test]
-    public void UserjotWebhook_ThrowsInvalidOperationException_WhenProjectIdIsMissing()
+    public async Task UserjotWebhook_ThrowsInvalidOperationException_WhenProjectIdIsMissing()
     {
         ApiStartup.Configurations.UserJot = new UserJot
         {
             Secret = "test-secret"
         };
 
-        Assert.ThrowsAsync<InvalidOperationException>(
-            () => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
+        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
     }
 
     private sealed class StubHttpClientFactory : IHttpClientFactory

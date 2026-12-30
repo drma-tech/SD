@@ -28,7 +28,7 @@ namespace SD.API.Services
             );
         }
 
-        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerSubscription(HttpRequestData req, Stripe.Event stripeEvent, CancellationToken cancellationToken)
+        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerSubscription(HttpRequestData req, Stripe.Event stripeEvent, string? ip, CancellationToken cancellationToken)
         {
             if (stripeEvent.Data.Object is not Stripe.Subscription obj || obj.Id.Empty()) throw new InvestigationException("stripe subscription not available");
 
@@ -52,7 +52,6 @@ namespace SD.API.Services
 
             principal.UpdateSubscription(sub);
 
-            var ip = req.GetUserIP(includePort: true);
             var type = stripeEvent.Type.Split(".")[2];
             await eventService.AddEvent(userId, "Stripe (Webhooks)", $"Type = {type}, Status = {obj.Status}, Cycle = {sub.Cycle} for SubscriptionId = {obj.Id}", ip, cancellationToken);
 

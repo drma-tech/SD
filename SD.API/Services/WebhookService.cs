@@ -11,9 +11,7 @@ using System.Text.Json;
 
 namespace SD.API.Services
 {
-    internal partial class WebhookService(IHostEnvironment hostEnvironment,
-        IMainRepository repo, EventService eventService,
-        UserService userService, LoginService loginService)
+    internal partial class WebhookService(IHostEnvironment hostEnvironment, IMainRepository repo, EventService eventService, UserService userService, LoginService loginService)
     {
         public async Task AppleWebhook(Dictionary<string, string> body, string? ip, CancellationToken cancellationToken)
         {
@@ -58,14 +56,14 @@ namespace SD.API.Services
             await SyncClerkAccountDeletionAsync(client.UserId ?? throw new InvestigationException("Apple subscription user id is missing"), client.GetActiveSubscription() is not null);
         }
 
-        public async Task<HttpResponseData> StripeWebhook(HttpRequestData req, string body, IEnumerable<string>? signature, CancellationToken cancellationToken)
+        public async Task<HttpResponseData> StripeWebhook(HttpRequestData req, string body, string? ip, IEnumerable<string>? signature, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(signature?.First())) throw new InvestigationException("Stripe signature missing");
             var stripeEvent = Stripe.EventUtility.ConstructEvent(body, signature?.First(), ApiStartup.Configurations.Stripe?.SigningSecret ?? throw new InvestigationException("Stripe SigningSecret not configured"), throwOnApiVersionMismatch: false);
 
             if (stripeEvent.Type.StartsWith("customer.subscription", StringComparison.OrdinalIgnoreCase)) //created, updated, deleted, paused, resumed, trial_will_end, pending_update_applied, pending_update_expired
             {
-                (bool success, HttpResponseData? value) = await ProcessCustomerSubscription(req, stripeEvent, cancellationToken);
+                (bool success, HttpResponseData? value) = await ProcessCustomerSubscription(req, stripeEvent, ip, cancellationToken);
 
                 if (!success)
                 {
@@ -85,19 +83,12 @@ namespace SD.API.Services
             return await req.CreateResponse(HttpStatusCode.OK, "webhook received", cancellationToken);
         }
 
-        public async Task<HttpResponseData> ClerkWebhook(HttpRequestData req, string body, CancellationToken cancellationToken)
+        public async Task<HttpResponseData> ClerkWebhook(HttpRequestData req, string body, string id, string timestamp, string signature, CancellationToken cancellationToken)
         {
             var signingSecret = ApiStartup.Configurations.ClerkAuth?.SigningSecret ?? throw new InvalidOperationException("Clerk Signing secret is not configured");
 
             // Headers do Svix/Clerk
-            if (!req.Headers.TryGetValues("svix-id", out var idValues) ||
-                !req.Headers.TryGetValues("svix-timestamp", out var timestampValues) ||
-                !req.Headers.TryGetValues("svix-signature", out var signatureValues))
-            {
-                return await req.CreateResponse(HttpStatusCode.Unauthorized, "Missing Svix headers", cancellationToken);
-            }
-
-            var headers = new WebHeaderCollection { { "svix-id", idValues.First() }, { "svix-timestamp", timestampValues.First() }, { "svix-signature", signatureValues.First() } };
+            var headers = new WebHeaderCollection { { "svix-id", id }, { "svix-timestamp", timestamp }, { "svix-signature", signature } };
 
             try
             {
