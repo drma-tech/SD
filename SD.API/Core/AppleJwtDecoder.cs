@@ -7,13 +7,19 @@ using System.Text.Json.Serialization;
 
 namespace SD.API.Core
 {
-    public static class AppleJwtDecoder
+    public interface IAppleJwtDecoder
+    {
+        AppleNotification DecodeServerNotification(string signedPayload, Apple config, string expectedEnvironment);
+        AppleTransactionInfo DecodeTransaction(string signedTransactionInfo, string bundleId, string environment);
+    }
+
+    public class AppleJwtDecoder : IAppleJwtDecoder
     {
         private const string AppleRootCaG3Sha256 = "63343ABFB89A6A03EBB57E9B3F5FA7BE7C4F5C756F3017B3A8C488C3653E9179";
         private const string AppleReceiptSigningOid = "1.2.840.113635.100.6.11.1";
         private const string AppleWwdrIntermediateOid = "1.2.840.113635.100.6.2.1";
 
-        public static AppleNotification DecodeServerNotification(string signedPayload, Apple config, string expectedEnvironment)
+        public AppleNotification DecodeServerNotification(string signedPayload, Apple config, string expectedEnvironment)
         {
             var payloadJson = ValidateAndReadJwt(signedPayload);
             var notification = JsonSerializer.Deserialize<AppleNotification>(payloadJson) ?? throw new InvestigationException("Invalid AppleNotification JSON");
@@ -23,7 +29,7 @@ namespace SD.API.Core
             return notification;
         }
 
-        public static AppleTransactionInfo DecodeTransaction(string signedTransactionInfo, string bundleId, string environment)
+        public AppleTransactionInfo DecodeTransaction(string signedTransactionInfo, string bundleId, string environment)
         {
             var payloadJson = ValidateAndReadJwt(signedTransactionInfo);
             var transaction = JsonSerializer.Deserialize<AppleTransactionInfo>(payloadJson) ?? throw new InvestigationException("Invalid AppleTransactionInfo JSON");

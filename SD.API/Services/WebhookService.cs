@@ -1,6 +1,7 @@
 using Clerk.BackendAPI;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Hosting;
+using SD.API.Core;
 using SD.API.Core.Models;
 using SD.Common.Core.Types;
 using SD.Common.Models.Auth;
@@ -14,17 +15,17 @@ namespace SD.API.Services
 {
     internal partial class WebhookService(IHostEnvironment hostEnvironment, IMainRepository repo, EventService eventService, UserService userService, LoginService loginService)
     {
-        public async Task AppleWebhook(ClerkBackendApi clerk, Dictionary<string, string> body, string? ip, CancellationToken cancellationToken)
+        public async Task AppleWebhook(ClerkBackendApi clerk, IAppleJwtDecoder appleJwtDecoder, Dictionary<string, string> body, string? ip, CancellationToken cancellationToken)
         {
             if (!body.TryGetValue("signedPayload", out var signedPayload)) throw new InvestigationException("signedPayload null");
 
             var expectedEnvironment = hostEnvironment.IsProduction() ? "Production" : "Sandbox";
             var appleConfig = ApiStartup.Configurations.Apple ?? throw new InvestigationException("Apple configuration missing");
-            var notification = AppleJwtDecoder.DecodeServerNotification(signedPayload, appleConfig, expectedEnvironment);
+            var notification = appleJwtDecoder.DecodeServerNotification(signedPayload, appleConfig, expectedEnvironment);
 
             var info = notification.Data;
 
-            var transaction = AppleJwtDecoder.DecodeTransaction(info.SignedTransactionInfo, info.BundleId, info.Environment);
+            var transaction = appleJwtDecoder.DecodeTransaction(info.SignedTransactionInfo, info.BundleId, info.Environment);
 
             var originalTransactionId = transaction.OriginalTransactionId;
 

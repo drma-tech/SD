@@ -14,7 +14,7 @@ internal class PaymentWebhookFunction(WebhookService webhookService)
         var body = await req.ReadFromJsonAsync<Dictionary<string, string>>(cancellationToken) ?? throw new InvestigationException("body null");
         var ip = req.GetUserIP(includePort: true);
 
-        await webhookService.AppleWebhook(CreateClerkClient(), body, ip, cancellationToken);
+        await webhookService.AppleWebhook(CreateClerkClient(), new SD.API.Core.AppleJwtDecoder(), body, ip, cancellationToken);
     }
 
     [Function("PostStripeWebhook")]

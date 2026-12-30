@@ -4,7 +4,12 @@ using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using SD.API.Core;
 using SD.API.Tests.Fakes;
+using SD.Common.Core.Types;
+using SD.Common.Enums;
+using SD.Common.Models.Auth;
 using Stripe;
+using System.Net;
+using System.Text;
 
 namespace SD.API.Tests.Services;
 
@@ -13,22 +18,27 @@ public class WebhookServiceTests
 {
     private WebhookService _service = null!;
     private ClerkBackendApi _clerk = null!;
+    private FakeClerkHttpClient _clerkHttpClient = null!;
+    private FakeAppleJwtDecoder _appleJwtDecoder = null!;
+    private FakeMainRepository _mainRepository = null!;
 
     [SetUp]
     public void SetUp()
     {
         ApiStartup.Configurations = new Configurations();
-        _clerk = new ClerkBackendApi(bearerAuth: "test", client: new FakeClerkHttpClient());
+        _clerkHttpClient = new FakeClerkHttpClient();
+        _clerk = new ClerkBackendApi(bearerAuth: "test", client: _clerkHttpClient);
+        _appleJwtDecoder = new FakeAppleJwtDecoder();
 
-        var mainRepository = new FakeMainRepository();
+        _mainRepository = new FakeMainRepository();
         var coldRepository = new FakeColdRepository();
 
         var loginService = new LoginService(coldRepository);
         var eventService = new API.Services.EventService(coldRepository);
         var emailService = new EmailService(new StubHttpClientFactory());
-        var userService = new UserService(mainRepository, loginService, eventService, emailService);
+        var userService = new UserService(_mainRepository, loginService, eventService, emailService);
 
-        _service = new WebhookService(new StubHostEnvironment(), mainRepository, eventService, userService, loginService);
+        _service = new WebhookService(new StubHostEnvironment(), _mainRepository, eventService, userService, loginService);
     }
 
     [Test]
@@ -36,7 +46,7 @@ public class WebhookServiceTests
     {
         var body = new Dictionary<string, string>();
 
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(_clerk, body, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(_clerk, _appleJwtDecoder, body, null, CancellationToken.None));
     }
 
     [Test]
@@ -47,7 +57,70 @@ public class WebhookServiceTests
             ["signedPayload"] = "invalid-payload"
         };
 
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(_clerk, body, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(_clerk, new AppleJwtDecoder(), body, null, CancellationToken.None));
+    }
+
+    [Test]
+    public async Task AppleWebhook_UpdatesSubscriptionAndSyncsClerk_WhenNotificationIsValid()
+    {
+        const string userId = "user-1";
+        const string originalTransactionId = "original-transaction-1";
+        const string bundleId = "com.streamingdiscovery";
+        var expiresDate = DateTimeOffset.UtcNow.AddDays(30);
+
+        ApiStartup.Configurations.Apple = new Core.Apple { BundleId = bundleId };
+
+        _appleJwtDecoder.Notification = new AppleNotification
+        {
+            NotificationType = "DID_RENEW",
+            Data = new AppleNotificationData
+            {
+                BundleId = bundleId,
+                Environment = "Sandbox",
+                SignedTransactionInfo = "fake-transaction"
+            }
+        };
+
+        _appleJwtDecoder.Transaction = new AppleTransactionInfo
+        {
+            BundleId = bundleId,
+            Environment = "Sandbox",
+            OriginalTransactionId = originalTransactionId,
+            ProductId = "premium_yearly",
+            ExpiresDate = expiresDate.ToUnixTimeMilliseconds()
+        };
+
+        var principal = new AuthPrincipal(userId);
+        principal.Subscriptions.Add(new AuthSubscription
+        {
+            SubscriptionId = originalTransactionId,
+            Provider = PaymentProvider.Apple,
+            Product = AccountProduct.Premium,
+            Cycle = AccountCycle.Monthly,
+            ExpiresDate = DateTimeOffset.UtcNow.AddDays(-1)
+        });
+
+        await _mainRepository.UpsertItemAsync(principal);
+
+        var body = new Dictionary<string, string>
+        {
+            ["signedPayload"] = "fake-signed-payload"
+        };
+
+        await _service.AppleWebhook(_clerk, _appleJwtDecoder, body, "127.0.0.1", CancellationToken.None);
+
+        var updatedPrincipal = await _mainRepository.ReadItemAsync<AuthPrincipal>(
+            new MainIdentity(MainType.Principal, userId), CancellationToken.None);
+
+        Assert.That(updatedPrincipal, Is.Not.Null);
+
+        var updatedSubscription = updatedPrincipal!.Subscriptions.Single();
+        Assert.That(updatedSubscription.ExpiresDate, Is.EqualTo(expiresDate));
+        Assert.That(updatedSubscription.Cycle, Is.EqualTo(AccountCycle.Yearly));
+
+        var clerkRequest = _clerkHttpClient.Requests.Single();
+        Assert.That(clerkRequest.Uri?.AbsolutePath, Does.Contain(userId));
+        Assert.That(clerkRequest.Body, Does.Contain("false"));
     }
 
     [Test]
@@ -100,16 +173,64 @@ public class WebhookServiceTests
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
     }
 
-    private sealed class FakeClerkHttpClient : ISpeakeasyHttpClient
+    private sealed class FakeAppleJwtDecoder : IAppleJwtDecoder
     {
-        public Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+        public AppleNotification Notification { get; set; } = new();
+        public AppleTransactionInfo Transaction { get; set; } = new();
+
+        public AppleNotification DecodeServerNotification(string signedPayload, Apple config, string expectedEnvironment)
         {
-            throw new InvalidOperationException("No Clerk HTTP request is expected in these tests.");
+            return Notification;
         }
 
-        public Task<HttpRequestMessage> CloneAsync(HttpRequestMessage request)
+        public AppleTransactionInfo DecodeTransaction(string signedTransactionInfo, string bundleId, string environment)
         {
-            throw new InvalidOperationException("No Clerk HTTP request is expected in these tests.");
+            return Transaction;
+        }
+    }
+
+    private sealed class FakeClerkHttpClient : ISpeakeasyHttpClient
+    {
+        public List<(HttpMethod Method, Uri? Uri, string? Body)> Requests { get; } = [];
+
+        public async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+        {
+            var body = request.Content is null ? null : await request.Content.ReadAsStringAsync();
+
+            Requests.Add((request.Method, request.RequestUri, body));
+
+            return new HttpResponseMessage(HttpStatusCode.OK)
+            {
+                Content = new StringContent("{}", Encoding.UTF8, "application/json")
+            };
+        }
+
+        public async Task<HttpRequestMessage> CloneAsync(HttpRequestMessage request)
+        {
+            var clone = new HttpRequestMessage(request.Method, request.RequestUri)
+            {
+                Version = request.Version,
+                VersionPolicy = request.VersionPolicy
+            };
+
+            foreach (var header in request.Headers)
+            {
+                clone.Headers.TryAddWithoutValidation(header.Key, header.Value);
+            }
+
+            if (request.Content is not null)
+            {
+                var content = new ByteArrayContent(await request.Content.ReadAsByteArrayAsync());
+
+                foreach (var header in request.Content.Headers)
+                {
+                    content.Headers.TryAddWithoutValidation(header.Key, header.Value);
+                }
+
+                clone.Content = content;
+            }
+
+            return clone;
         }
     }
 
