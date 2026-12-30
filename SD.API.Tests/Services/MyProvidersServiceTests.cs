@@ -49,8 +49,7 @@ public class MyProvidersServiceTests
         Assert.That(result!.Items, Has.Count.EqualTo(1));
         Assert.That(result.Items.Single(), Is.EqualTo(provider));
 
-        var persisted = await _repository.ReadItemAsync<MyProviders>(
-            new MainIdentity(MainType.MyProvider, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
         Assert.That(persisted!.Items.Single().id, Is.EqualTo("netflix"));
@@ -76,7 +75,7 @@ public class MyProvidersServiceTests
         var result = await _service.Add("user-1", CreateProvider("prime", "Prime Video"), CancellationToken.None);
 
         Assert.That(result, Is.Not.Null);
-        Assert.That(result!.Items.Select(x => x.id), Is.EquivalentTo(new[] { "netflix", "prime" }));
+        Assert.That(result!.Items.Select(x => x.id), Is.EquivalentTo(["netflix", "prime"]));
     }
 
     [Test]
@@ -89,11 +88,10 @@ public class MyProvidersServiceTests
 
         Assert.That(result, Is.SameAs(providers));
 
-        var persisted = await _repository.ReadItemAsync<MyProviders>(
-            new MainIdentity(MainType.MyProvider, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
-        Assert.That(persisted!.Items.Select(x => x.id), Is.EquivalentTo(new[] { "netflix", "prime" }));
+        Assert.That(persisted!.Items.Select(x => x.id), Is.EquivalentTo(["netflix", "prime"]));
     }
 
     [Test]
@@ -105,18 +103,14 @@ public class MyProvidersServiceTests
             CreateProvider("prime", "Prime Video"));
         await _repository.UpsertItemAsync(providers);
 
-        var result = await _service.RemoveItem(
-            "user-1",
-            new RemoveRequest { Param1 = "netflix" },
-            CancellationToken.None);
+        var result = await _service.RemoveItem("user-1", new RemoveRequest { Param1 = "netflix" }, CancellationToken.None);
 
         Assert.That(result, Is.Not.Null);
-        Assert.That(result!.Items.Select(x => x.id), Is.EquivalentTo(new[] { "prime" }));
+        Assert.That(result!.Items.Select(x => x.id), Is.EquivalentTo(["prime"]));
 
-        var persisted = await _repository.ReadItemAsync<MyProviders>(
-            new MainIdentity(MainType.MyProvider, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, "user-1"), CancellationToken.None);
 
-        Assert.That(persisted!.Items.Select(x => x.id), Is.EquivalentTo(new[] { "prime" }));
+        Assert.That(persisted!.Items.Select(x => x.id), Is.EquivalentTo(["prime"]));
     }
 
     [Test]
@@ -132,10 +126,9 @@ public class MyProvidersServiceTests
     }
 
     [Test]
-    public void RemoveItem_ThrowsArgumentNullException_WhenRequestIsNull()
+    public async Task RemoveItem_ThrowsArgumentNullException_WhenRequestIsNull()
     {
-        Assert.ThrowsAsync<ArgumentNullException>(
-            () => _service.RemoveItem("user-1", null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => _service.RemoveItem("user-1", null, CancellationToken.None));
     }
 
     private static MyProviders CreateProviders(string userId, params MyProvidersItem[] items)

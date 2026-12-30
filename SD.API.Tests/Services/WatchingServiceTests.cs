@@ -35,7 +35,7 @@ public class WatchingServiceTests
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result!.Movies, Has.Count.EqualTo(1));
-        Assert.That(result.Movies.Single().watched, Is.EquivalentTo(new[] { "Episode 1", "Episode 2" }));
+        Assert.That(result.Movies.Single().watched, Is.EquivalentTo(["Episode 1", "Episode 2"]));
     }
 
     [Test]
@@ -49,11 +49,10 @@ public class WatchingServiceTests
         Assert.That(result!.Movies, Has.Count.EqualTo(1));
         Assert.That(result.Movies.Single(), Is.EqualTo(collection));
 
-        var persisted = await _repository.ReadItemAsync<WatchingList>(
-            new MainIdentity(MainType.WatchingList, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
-        Assert.That(persisted!.Movies.Single().watched, Is.EquivalentTo(new[] { "Episode 1" }));
+        Assert.That(persisted!.Movies.Single().watched, Is.EquivalentTo(["Episode 1"]));
     }
 
     [Test]
@@ -70,7 +69,7 @@ public class WatchingServiceTests
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result!.Movies, Has.Count.EqualTo(1));
-        Assert.That(result.Movies.Single().watched, Is.EquivalentTo(new[] { "Episode 1", "Episode 2" }));
+        Assert.That(result.Movies.Single().watched, Is.EquivalentTo(["Episode 1", "Episode 2"]));
         Assert.That(result.Movies.Single().maxItems, Is.EqualTo(12));
     }
 
@@ -83,8 +82,8 @@ public class WatchingServiceTests
         var result = await _service.AddItem("user-1", "tv", CreateCollection("show-1", "S1E1"), CancellationToken.None);
 
         Assert.That(result, Is.Not.Null);
-        Assert.That(result!.Movies.Select(x => x.id), Is.EquivalentTo(new[] { "movie-1" }));
-        Assert.That(result.Shows.Select(x => x.id), Is.EquivalentTo(new[] { "show-1" }));
+        Assert.That(result!.Movies.Select(x => x.id), Is.EquivalentTo(["movie-1"]));
+        Assert.That(result.Shows.Select(x => x.id), Is.EquivalentTo(["show-1"]));
     }
 
     [Test]
@@ -99,12 +98,11 @@ public class WatchingServiceTests
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result!.Movies, Has.Count.EqualTo(1));
-        Assert.That(result.Movies.Single().watched, Is.EquivalentTo(new[] { "Episode 2" }));
+        Assert.That(result.Movies.Single().watched, Is.EquivalentTo(["Episode 2"]));
 
-        var persisted = await _repository.ReadItemAsync<WatchingList>(
-            new MainIdentity(MainType.WatchingList, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, "user-1"), CancellationToken.None);
 
-        Assert.That(persisted!.Movies.Single().watched, Is.EquivalentTo(new[] { "Episode 2" }));
+        Assert.That(persisted!.Movies.Single().watched, Is.EquivalentTo(["Episode 2"]));
     }
 
     [Test]
@@ -136,17 +134,15 @@ public class WatchingServiceTests
     }
 
     [Test]
-    public void AddItem_ThrowsArgumentNullException_WhenItemIsNull()
+    public async Task AddItem_ThrowsArgumentNullException_WhenItemIsNull()
     {
-        Assert.ThrowsAsync<ArgumentNullException>(
-            () => _service.AddItem("user-1", "movie", null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => _service.AddItem("user-1", "movie", null, CancellationToken.None));
     }
 
     [Test]
-    public void RemoveItem_ThrowsArgumentNullException_WhenRequestIsNull()
+    public async Task RemoveItem_ThrowsArgumentNullException_WhenRequestIsNull()
     {
-        Assert.ThrowsAsync<ArgumentNullException>(
-            () => _service.RemoveItem("user-1", null, CancellationToken.None));
+        await Assert.ThrowsAsync<ArgumentNullException>(() => _service.RemoveItem("user-1", null, CancellationToken.None));
     }
 
     private static WatchingList CreateList(string userId, params WatchingListItem[] items)

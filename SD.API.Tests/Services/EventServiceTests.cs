@@ -22,8 +22,7 @@ public class EventServiceTests
     {
         await _service.AddEvent("user-1", "web", "Signed in", "127.0.0.1", CancellationToken.None);
 
-        var persisted = await _repository.ReadItemAsync<AuthEvent>(
-            new ColdIdentity(ColdType.Event, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<AuthEvent>(new ColdIdentity(ColdType.Event, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
         Assert.That(persisted!.UserId, Is.EqualTo("user-1"));
@@ -41,21 +40,19 @@ public class EventServiceTests
         await _service.AddEvent("user-1", "web", "Signed in", "127.0.0.1", CancellationToken.None);
         await _service.AddEvent("user-1", "ios", "Viewed profile", "127.0.0.2", CancellationToken.None);
 
-        var persisted = await _repository.ReadItemAsync<AuthEvent>(
-            new ColdIdentity(ColdType.Event, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<AuthEvent>(new ColdIdentity(ColdType.Event, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
         Assert.That(persisted!.Events, Has.Count.EqualTo(2));
-        Assert.That(persisted.Events.Select(x => x.Origin), Is.EquivalentTo(new[] { "web", "ios" }));
+        Assert.That(persisted.Events.Select(x => x.Origin), Is.EquivalentTo(["web", "ios"]));
     }
 
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]
-    public void AddEvent_ThrowsInvestigationException_WhenUserIdIsEmpty(string? userId)
+    public async Task AddEvent_ThrowsInvestigationException_WhenUserIdIsEmpty(string? userId)
     {
-        Assert.ThrowsAsync<InvestigationException>(
-            () => _service.AddEvent(userId, "web", "Signed in", "127.0.0.1", CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AddEvent(userId, "web", "Signed in", "127.0.0.1", CancellationToken.None));
     }
 
     [Test]
@@ -65,8 +62,7 @@ public class EventServiceTests
 
         await _service.DeleteEvents("user-1");
 
-        var persisted = await _repository.ReadItemAsync<AuthEvent>(
-            new ColdIdentity(ColdType.Event, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<AuthEvent>(new ColdIdentity(ColdType.Event, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Null);
     }

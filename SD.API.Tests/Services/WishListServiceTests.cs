@@ -70,8 +70,8 @@ public class WishListServiceTests
         var result = await _service.AddItem("user-1", "tv", show, CancellationToken.None);
 
         Assert.That(result, Is.Not.Null);
-        Assert.That(result!.Movies.Select(x => x.id), Is.EqualTo(new[] { "movie-1" }));
-        Assert.That(result.Shows.Select(x => x.id), Is.EqualTo(new[] { "show-1" }));
+        Assert.That(result!.Movies.Select(x => x.id), Is.EqualTo(["movie-1"]));
+        Assert.That(result.Shows.Select(x => x.id), Is.EqualTo(["show-1"]));
     }
 
     [Test]
@@ -102,7 +102,7 @@ public class WishListServiceTests
 
         Assert.That(result, Is.Not.Null);
         Assert.That(result!.Movies, Is.Empty);
-        Assert.That(result.Shows.Select(x => x.id), Is.EqualTo(new[] { "show-1" }));
+        Assert.That(result.Shows.Select(x => x.id), Is.EqualTo(["show-1"]));
 
         var persisted = await _repository.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, "user-1"), CancellationToken.None);
 

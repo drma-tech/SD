@@ -18,10 +18,9 @@ public class LoginServiceTests
     }
 
     [Test]
-    public void GetLogin_ThrowsInvestigationException_WhenUserIdIsEmpty()
+    public async Task GetLogin_ThrowsInvestigationException_WhenUserIdIsEmpty()
     {
-        Assert.ThrowsAsync<InvestigationException>(
-            () => _service.GetLogin("", CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.GetLogin("", CancellationToken.None));
     }
 
     [Test]
@@ -56,8 +55,7 @@ public class LoginServiceTests
     {
         await _service.AddLogin("user-1", "ios", "BR", "127.0.0.1", CancellationToken.None);
 
-        var persisted = await _repository.ReadItemAsync<AuthLogin>(
-            new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
         Assert.That(persisted!.UserId, Is.EqualTo("user-1"));
@@ -84,8 +82,7 @@ public class LoginServiceTests
 
         await _service.AddLogin("user-1", "ios", "BR", "127.0.0.2", CancellationToken.None);
 
-        var persisted = await _repository.ReadItemAsync<AuthLogin>(
-            new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
         Assert.That(persisted!.Accesses, Has.Count.EqualTo(1));
@@ -114,8 +111,7 @@ public class LoginServiceTests
 
         await _service.AddLogin("user-1", "ios", "BR", "127.0.0.3", CancellationToken.None);
 
-        var persisted = await _repository.ReadItemAsync<AuthLogin>(
-            new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Not.Null);
         Assert.That(persisted!.Accesses, Has.Count.EqualTo(2));
@@ -144,8 +140,7 @@ public class LoginServiceTests
 
         await _service.DeleteLogins("user-1");
 
-        var persisted = await _repository.ReadItemAsync<AuthLogin>(
-            new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
+        var persisted = await _repository.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
 
         Assert.That(persisted, Is.Null);
     }
@@ -153,9 +148,8 @@ public class LoginServiceTests
     [TestCase(null)]
     [TestCase("")]
     [TestCase("   ")]
-    public void AddLogin_ThrowsInvestigationException_WhenUserIdIsEmpty(string? userId)
+    public async Task AddLogin_ThrowsInvestigationException_WhenUserIdIsEmpty(string? userId)
     {
-        Assert.ThrowsAsync<InvestigationException>(
-            () => _service.AddLogin(userId, "web", "US", "127.0.0.1", CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AddLogin(userId, "web", "US", "127.0.0.1", CancellationToken.None));
     }
 }
