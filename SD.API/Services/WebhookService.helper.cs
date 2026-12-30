@@ -13,12 +13,8 @@ namespace SD.API.Services
         private const string APP = "app";
         private const string USERID = "userId";
 
-        private async Task SyncClerkAccountDeletionAsync(string userId, bool isPremium)
+        private async Task SyncClerkAccountDeletionAsync(ClerkBackendApi clerk, string userId, bool isPremium)
         {
-            var secretKey = ApiStartup.Configurations.ClerkAuth?.SecretKey ?? throw new InvalidOperationException("Clerk SecretKey is not configured");
-
-            var clerk = new ClerkBackendApi(bearerAuth: secretKey);
-
             await clerk.Users.UpdateAsync(
                 userId: userId,
                 requestBody: new UpdateUserRequestBody
@@ -28,7 +24,7 @@ namespace SD.API.Services
             );
         }
 
-        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerSubscription(IHttpResponseFactory factory, Stripe.Event stripeEvent, string? ip, CancellationToken cancellationToken)
+        private async Task<(bool success, HttpResponseData? value)> ProcessCustomerSubscription(ClerkBackendApi clerk, IHttpResponseFactory factory, Stripe.Event stripeEvent, string? ip, CancellationToken cancellationToken)
         {
             if (stripeEvent.Data.Object is not Stripe.Subscription obj || obj.Id.Empty()) throw new InvestigationException("stripe subscription not available");
 
@@ -56,7 +52,7 @@ namespace SD.API.Services
             await eventService.AddEvent(userId, "Stripe (Webhooks)", $"Type = {type}, Status = {obj.Status}, Cycle = {sub.Cycle} for SubscriptionId = {obj.Id}", ip, cancellationToken);
 
             await repo.UpsertItemAsync(principal);
-            await SyncClerkAccountDeletionAsync(userId, principal.GetActiveSubscription() is not null);
+            await SyncClerkAccountDeletionAsync(clerk, userId, principal.GetActiveSubscription() is not null);
 
             return (success: true, value: null);
         }

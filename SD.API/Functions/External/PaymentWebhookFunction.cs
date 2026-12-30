@@ -1,3 +1,4 @@
+using Clerk.BackendAPI;
 using Microsoft.Azure.Functions.Worker;
 using Microsoft.Azure.Functions.Worker.Http;
 using System.Net.Http.Json;
@@ -13,7 +14,7 @@ internal class PaymentWebhookFunction(WebhookService webhookService)
         var body = await req.ReadFromJsonAsync<Dictionary<string, string>>(cancellationToken) ?? throw new InvestigationException("body null");
         var ip = req.GetUserIP(includePort: true);
 
-        await webhookService.AppleWebhook(body, ip, cancellationToken);
+        await webhookService.AppleWebhook(CreateClerkClient(), body, ip, cancellationToken);
     }
 
     [Function("PostStripeWebhook")]
@@ -25,6 +26,13 @@ internal class PaymentWebhookFunction(WebhookService webhookService)
 
         req.Headers.TryGetValues("Stripe-Signature", out var Signature);
 
-        return await webhookService.StripeWebhook(new HttpResponseFactory(req), body, ip, Signature, cancellationToken);
+        return await webhookService.StripeWebhook(CreateClerkClient(), new HttpResponseFactory(req), body, ip, Signature, cancellationToken);
+    }
+
+    private static ClerkBackendApi CreateClerkClient()
+    {
+        var secretKey = ApiStartup.Configurations.ClerkAuth?.SecretKey ?? throw new InvalidOperationException("Clerk SecretKey is not configured");
+
+        return new ClerkBackendApi(bearerAuth: secretKey);
     }
 }

@@ -1,3 +1,4 @@
+using Clerk.BackendAPI;
 using Microsoft.Azure.Functions.Worker.Http;
 using Microsoft.Extensions.Hosting;
 using SD.API.Core.Models;
@@ -13,7 +14,7 @@ namespace SD.API.Services
 {
     internal partial class WebhookService(IHostEnvironment hostEnvironment, IMainRepository repo, EventService eventService, UserService userService, LoginService loginService)
     {
-        public async Task AppleWebhook(Dictionary<string, string> body, string? ip, CancellationToken cancellationToken)
+        public async Task AppleWebhook(ClerkBackendApi clerk, Dictionary<string, string> body, string? ip, CancellationToken cancellationToken)
         {
             if (!body.TryGetValue("signedPayload", out var signedPayload)) throw new InvestigationException("signedPayload null");
 
@@ -53,17 +54,17 @@ namespace SD.API.Services
             await eventService.AddEvent(client.UserId ?? throw new InvestigationException("Apple subscription user id is missing"), "Apple (Webhooks)", $"SubscriptionId = {originalTransactionId}, Cycle = {sub.Cycle}, Type = {notification.NotificationType}, Subtype = {notification.Subtype}, expiresDate = {sub.ExpiresDate}", ip, cancellationToken);
 
             await repo.UpsertItemAsync(client);
-            await SyncClerkAccountDeletionAsync(client.UserId ?? throw new InvestigationException("Apple subscription user id is missing"), client.GetActiveSubscription() is not null);
+            await SyncClerkAccountDeletionAsync(clerk, client.UserId ?? throw new InvestigationException("Apple subscription user id is missing"), client.GetActiveSubscription() is not null);
         }
 
-        public async Task<HttpResponseData> StripeWebhook(IHttpResponseFactory factory, string body, string? ip, IEnumerable<string>? signature, CancellationToken cancellationToken)
+        public async Task<HttpResponseData> StripeWebhook(ClerkBackendApi clerk, IHttpResponseFactory factory, string body, string? ip, IEnumerable<string>? signature, CancellationToken cancellationToken)
         {
             if (string.IsNullOrEmpty(signature?.First())) throw new InvestigationException("Stripe signature missing");
             var stripeEvent = Stripe.EventUtility.ConstructEvent(body, signature?.First(), ApiStartup.Configurations.Stripe?.SigningSecret ?? throw new InvestigationException("Stripe SigningSecret not configured"), throwOnApiVersionMismatch: false);
 
             if (stripeEvent.Type.StartsWith("customer.subscription", StringComparison.OrdinalIgnoreCase)) //created, updated, deleted, paused, resumed, trial_will_end, pending_update_applied, pending_update_expired
             {
-                (bool success, HttpResponseData? value) = await ProcessCustomerSubscription(factory, stripeEvent, ip, cancellationToken);
+                (bool success, HttpResponseData? value) = await ProcessCustomerSubscription(clerk, factory, stripeEvent, ip, cancellationToken);
 
                 if (!success)
                 {

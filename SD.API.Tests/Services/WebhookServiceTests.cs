@@ -1,3 +1,5 @@
+using Clerk.BackendAPI;
+using Clerk.BackendAPI.Utils;
 using Microsoft.Extensions.FileProviders;
 using Microsoft.Extensions.Hosting;
 using SD.API.Core;
@@ -10,11 +12,13 @@ namespace SD.API.Tests.Services;
 public class WebhookServiceTests
 {
     private WebhookService _service = null!;
+    private ClerkBackendApi _clerk = null!;
 
     [SetUp]
     public void SetUp()
     {
         ApiStartup.Configurations = new Configurations();
+        _clerk = new ClerkBackendApi(bearerAuth: "test", client: new FakeClerkHttpClient());
 
         var mainRepository = new FakeMainRepository();
         var coldRepository = new FakeColdRepository();
@@ -32,7 +36,7 @@ public class WebhookServiceTests
     {
         var body = new Dictionary<string, string>();
 
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(body, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(_clerk, body, null, CancellationToken.None));
     }
 
     [Test]
@@ -43,13 +47,13 @@ public class WebhookServiceTests
             ["signedPayload"] = "invalid-payload"
         };
 
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(body, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.AppleWebhook(_clerk, body, null, CancellationToken.None));
     }
 
     [Test]
     public async Task StripeWebhook_ThrowsInvestigationException_WhenSignatureIsMissing()
     {
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", null, null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(_clerk, null!, "{}", null, null, CancellationToken.None));
     }
 
     [Test]
@@ -60,7 +64,7 @@ public class WebhookServiceTests
             $"t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()},v1=invalid"
         };
 
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", null, signature, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(_clerk, null!, "{}", null, signature, CancellationToken.None));
     }
 
     [Test]
@@ -76,7 +80,7 @@ public class WebhookServiceTests
             $"t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()},v1=invalid"
         };
 
-        await Assert.ThrowsAsync<StripeException>(() => _service.StripeWebhook(null!, "{}", null, signature, CancellationToken.None));
+        await Assert.ThrowsAsync<StripeException>(() => _service.StripeWebhook(_clerk, null!, "{}", null, signature, CancellationToken.None));
     }
 
     [Test]
@@ -94,6 +98,19 @@ public class WebhookServiceTests
         };
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
+    }
+
+    private sealed class FakeClerkHttpClient : ISpeakeasyHttpClient
+    {
+        public Task<HttpResponseMessage> SendAsync(HttpRequestMessage request)
+        {
+            throw new InvalidOperationException("No Clerk HTTP request is expected in these tests.");
+        }
+
+        public Task<HttpRequestMessage> CloneAsync(HttpRequestMessage request)
+        {
+            throw new InvalidOperationException("No Clerk HTTP request is expected in these tests.");
+        }
     }
 
     private sealed class StubHttpClientFactory : IHttpClientFactory
