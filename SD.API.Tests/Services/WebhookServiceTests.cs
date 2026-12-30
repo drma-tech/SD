@@ -48,7 +48,7 @@ public class WebhookServiceTests
     [Test]
     public async Task StripeWebhook_ThrowsInvestigationException_WhenSignatureIsMissing()
     {
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", null, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", null, null, CancellationToken.None));
     }
 
     [Test]
@@ -59,7 +59,7 @@ public class WebhookServiceTests
             $"t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()},v1=invalid"
         };
 
-        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", signature, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.StripeWebhook(null!, "{}", null, signature, CancellationToken.None));
     }
 
     [Test]
@@ -75,7 +75,7 @@ public class WebhookServiceTests
             $"t={DateTimeOffset.UtcNow.ToUnixTimeSeconds()},v1=invalid"
         };
 
-        await Assert.ThrowsAsync<global::Stripe.StripeException>(() => _service.StripeWebhook(null!, "{}", signature, CancellationToken.None));
+        await Assert.ThrowsAsync<global::Stripe.StripeException>(() => _service.StripeWebhook(null!, "{}", null, signature, CancellationToken.None));
     }
 
     [Test]
