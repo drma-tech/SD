@@ -122,41 +122,35 @@ public class WebhookServiceTests
         Assert.That(clerkRequest.Body, Does.Contain("false"));
     }
 
-    [Test]
-    public async Task AppleWebhook_UpdatesSubscription_WhenNewSubscriptionIsReceived()
+    [TestCase("SUBSCRIBED", null, "premium_monthly", AccountCycle.Monthly, true, 30)]
+    [TestCase("DID_RENEW", null, "premium_monthly", AccountCycle.Monthly, false, 40)]
+    [TestCase("DID_CHANGE_RENEWAL_PREF", "UPGRADE", "premium_yearly", AccountCycle.Yearly, false, 365)]
+    public async Task AppleWebhook_UpdatesSubscription_WhenSubscriptionLifecycleNotificationIsReceived(
+        string notificationType,
+        string? subtype,
+        string productId,
+        AccountCycle expectedCycle,
+        bool seedExpiredSubscription,
+        int expirationDays)
     {
-        const string userId = "user-subscribed";
-        const string transactionId = "transaction-subscribed";
-        var expiresDate = DateTimeOffset.UtcNow.AddDays(30);
-
-        await SeedAppleSubscription(userId, transactionId, DateTimeOffset.UtcNow.AddDays(-1));
-        ConfigureAppleNotification("SUBSCRIBED", null, transactionId, "premium_monthly", expiresDate);
-
-        await ProcessAppleNotification();
-
-        var updatedPrincipal = await ReadPrincipal(userId);
-        var subscription = updatedPrincipal.Subscriptions.Single();
-
-        Assert.That(subscription.ExpiresDate, Is.EqualTo(ToAppleDate(expiresDate)));
-        Assert.That(subscription.Cycle, Is.EqualTo(AccountCycle.Monthly));
-        Assert.That(_clerkHttpClient.Requests.Single().Body, Does.Contain("false"));
-    }
-
-    [Test]
-    public async Task AppleWebhook_ExtendsSubscription_WhenRenewalIsReceived()
-    {
-        const string userId = "user-renewed";
-        const string transactionId = "transaction-renewed";
-        var currentExpiry = DateTimeOffset.UtcNow.AddDays(10);
-        var renewedExpiry = DateTimeOffset.UtcNow.AddDays(40);
+        const string userId = "user-subscription-lifecycle";
+        const string transactionId = "transaction-subscription-lifecycle";
+        var currentExpiry = seedExpiredSubscription
+            ? DateTimeOffset.UtcNow.AddDays(-1)
+            : DateTimeOffset.UtcNow.AddDays(10);
+        var newExpiry = DateTimeOffset.UtcNow.AddDays(expirationDays);
 
         await SeedAppleSubscription(userId, transactionId, currentExpiry);
-        ConfigureAppleNotification("DID_RENEW", null, transactionId, "premium_monthly", renewedExpiry);
+        ConfigureAppleNotification(notificationType, subtype, transactionId, productId, newExpiry);
 
         await ProcessAppleNotification();
 
-        var updatedPrincipal = await ReadPrincipal(userId);
-        Assert.That(updatedPrincipal.Subscriptions.Single().ExpiresDate, Is.EqualTo(ToAppleDate(renewedExpiry)));
+        var principal = await ReadPrincipal(userId);
+        var subscription = principal.Subscriptions.Single();
+
+        Assert.That(subscription.ExpiresDate, Is.EqualTo(ToAppleDate(newExpiry)));
+        Assert.That(subscription.Cycle, Is.EqualTo(expectedCycle));
+        Assert.That(_clerkHttpClient.Requests.Single().Body, Does.Contain("false"));
     }
 
     [TestCase("AUTO_RENEW_DISABLED")]
@@ -176,26 +170,6 @@ public class WebhookServiceTests
         Assert.That(updatedPrincipal.Subscriptions.Single().ExpiresDate, Is.EqualTo(currentExpiry));
         Assert.That(updatedPrincipal.GetActiveSubscription(), Is.Not.Null);
         Assert.That(_clerkHttpClient.Requests.Single().Body, Does.Contain("false"));
-    }
-
-    [Test]
-    public async Task AppleWebhook_ChangesSubscriptionCycle_WhenPlanChanges()
-    {
-        const string userId = "user-plan-changed";
-        const string transactionId = "transaction-plan-changed";
-        var currentExpiry = DateTimeOffset.UtcNow.AddDays(10);
-        var newExpiry = DateTimeOffset.UtcNow.AddDays(365);
-
-        await SeedAppleSubscription(userId, transactionId, currentExpiry, AccountCycle.Monthly);
-        ConfigureAppleNotification("DID_CHANGE_RENEWAL_PREF", "UPGRADE", transactionId, "premium_yearly", newExpiry);
-
-        await ProcessAppleNotification();
-
-        var updatedPrincipal = await ReadPrincipal(userId);
-        var subscription = updatedPrincipal.Subscriptions.Single();
-
-        Assert.That(subscription.Cycle, Is.EqualTo(AccountCycle.Yearly));
-        Assert.That(subscription.ExpiresDate, Is.EqualTo(ToAppleDate(newExpiry)));
     }
 
     [Test]
@@ -327,19 +301,17 @@ public class WebhookServiceTests
         await Assert.ThrowsAsync<StripeException>(() => _service.StripeWebhook(_clerk, null!, "{}", null, signature, CancellationToken.None));
     }
 
-    [Test]
-    public async Task UserjotWebhook_ThrowsInvalidOperationException_WhenConfigurationIsMissing()
+    [TestCase(false)]
+    [TestCase(true)]
+    public async Task UserjotWebhook_ThrowsInvalidOperationException_WhenConfigurationIsIncomplete(bool configurationExists)
     {
-        await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
-    }
-
-    [Test]
-    public async Task UserjotWebhook_ThrowsInvalidOperationException_WhenProjectIdIsMissing()
-    {
-        ApiStartup.Configurations.UserJot = new UserJot
+        if (configurationExists)
         {
-            Secret = "test-secret"
-        };
+            ApiStartup.Configurations.UserJot = new UserJot
+            {
+                Secret = "test-secret"
+            };
+        }
 
         await Assert.ThrowsAsync<InvalidOperationException>(() => _service.UserjotWebhook(null!, "user-1", "user@example.com", CancellationToken.None));
     }
