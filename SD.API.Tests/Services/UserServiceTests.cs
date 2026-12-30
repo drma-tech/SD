@@ -35,8 +35,7 @@ public class UserServiceTests
     [TestCase("   ")]
     public async Task GetPrincipal_ThrowsInvestigationException_WhenUserIdIsEmpty(string? userId)
     {
-        await Assert.ThrowsAsync<InvestigationException>(
-            () => _service.GetPrincipal(userId, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.GetPrincipal(userId, CancellationToken.None));
     }
 
     [Test]
@@ -70,15 +69,9 @@ public class UserServiceTests
             ip: "127.0.0.1",
             CancellationToken.None);
 
-        var principal = await _mainRepository.ReadItemAsync<AuthPrincipal>(
-            new MainIdentity(MainType.Principal, "user-1"),
-            CancellationToken.None);
-        var login = await _coldRepository.ReadItemAsync<AuthLogin>(
-            new ColdIdentity(ColdType.Login, "user-1"),
-            CancellationToken.None);
-        var authEvent = await _coldRepository.ReadItemAsync<AuthEvent>(
-            new ColdIdentity(ColdType.Event, "user-1"),
-            CancellationToken.None);
+        var principal = await _mainRepository.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, "user-1"), CancellationToken.None);
+        var login = await _coldRepository.ReadItemAsync<AuthLogin>(new ColdIdentity(ColdType.Login, "user-1"), CancellationToken.None);
+        var authEvent = await _coldRepository.ReadItemAsync<AuthEvent>(new ColdIdentity(ColdType.Event, "user-1"), CancellationToken.None);
 
         Assert.That(result.UserId, Is.EqualTo("user-1"));
         Assert.That(principal, Is.Not.Null);
@@ -102,8 +95,7 @@ public class UserServiceTests
     [TestCase("   ")]
     public async Task DeleteUser_ThrowsInvestigationException_WhenUserIdIsEmpty(string? userId)
     {
-        await Assert.ThrowsAsync<InvestigationException>(
-            () => _service.DeleteUser(userId, deleteClerk: false, CancellationToken.None));
+        await Assert.ThrowsAsync<InvestigationException>(() => _service.DeleteUser(userId, deleteClerk: false, CancellationToken.None));
     }
 
     [Test]
@@ -116,26 +108,10 @@ public class UserServiceTests
 
         await _service.DeleteUser("user-1", deleteClerk: false, CancellationToken.None);
 
-        Assert.That(
-            await _mainRepository.ReadItemAsync<AuthPrincipal>(
-                new MainIdentity(MainType.Principal, "user-1"),
-                CancellationToken.None),
-            Is.Null);
-        Assert.That(
-            await _mainRepository.ReadItemAsync<MyProviders>(
-                new MainIdentity(MainType.MyProvider, "user-1"),
-                CancellationToken.None),
-            Is.Null);
-        Assert.That(
-            await _mainRepository.ReadItemAsync<WatchingList>(
-                new MainIdentity(MainType.WatchingList, "user-1"),
-                CancellationToken.None),
-            Is.Null);
-        Assert.That(
-            await _mainRepository.ReadItemAsync<WishList>(
-                new MainIdentity(MainType.WishList, "user-1"),
-                CancellationToken.None),
-            Is.Null);
+        Assert.That(await _mainRepository.ReadItemAsync<AuthPrincipal>(new MainIdentity(MainType.Principal, "user-1"), CancellationToken.None), Is.Null);
+        Assert.That(await _mainRepository.ReadItemAsync<MyProviders>(new MainIdentity(MainType.MyProvider, "user-1"), CancellationToken.None), Is.Null);
+        Assert.That(await _mainRepository.ReadItemAsync<WatchingList>(new MainIdentity(MainType.WatchingList, "user-1"), CancellationToken.None), Is.Null);
+        Assert.That(await _mainRepository.ReadItemAsync<WishList>(new MainIdentity(MainType.WishList, "user-1"), CancellationToken.None), Is.Null);
     }
 
     private sealed class StubHttpClientFactory : IHttpClientFactory
